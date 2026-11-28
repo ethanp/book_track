@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:book_track/data_model.dart';
 import 'package:book_track/riverpods.dart';
 import 'package:book_track/ui/common/design.dart';
@@ -26,16 +28,57 @@ class _MyLibraryPageState() extends ConsumerState<MyLibraryPage> {
   Widget build(BuildContext context) {
     return EScaffoldShell(
       contentMaxWidth: double.infinity,
-      appBar: EAppHeader(
-        title: 'Library',
-        leading: IconButton(
-          tooltip: 'Add book',
-          onPressed: () => AddBookSheet.show(context),
-          icon: const Icon(Icons.add),
-        ),
-        actions: [const ESyncPhaseIcon()],
-      ),
+      appBar: EAppHeader(title: 'Library', actions: [const ESyncPhaseIcon()]),
+      floatingActionButton: _addBookButton(),
       body: _pageBody(),
+    );
+  }
+
+  Widget _addBookButton() {
+    // The frosted tab bar is drawn over this screen's body by the outer
+    // scaffold, so this scaffold's own button position does not clear it.
+    final BorderRadius pillRadius = BorderRadius.circular(26);
+    return Padding(
+      padding: EdgeInsets.only(
+        right: ELayout.spaceMd,
+        bottom: MediaQuery.paddingOf(context).bottom + ELayout.spaceSm,
+      ),
+      child: ClipRRect(
+        borderRadius: pillRadius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Material(
+            color: EColors.accentDeep.withValues(alpha: 0.78),
+            shape: RoundedRectangleBorder(
+              borderRadius: pillRadius,
+              side: BorderSide(
+                color: EColors.accentGlow.withValues(alpha: 0.55),
+              ),
+            ),
+            child: InkWell(
+              onTap: () => AddBookSheet.show(context),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.add, size: 18, color: EColors.textPrimary),
+                    SizedBox(width: 6),
+                    Text(
+                      'Add book',
+                      style: TextStyle(
+                        color: EColors.textPrimary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -66,7 +109,10 @@ class _MyLibraryPageState() extends ConsumerState<MyLibraryPage> {
     return CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: ELayout.pagePadding.plusBottomInset(context),
+          // Extra room so the last book scrolls clear of the Add book button.
+          padding:
+              ELayout.pagePadding.plusBottomInset(context) +
+              const EdgeInsets.only(bottom: 64),
           sliver: SliverMainAxisGroup(
             slivers: [
               SliverToBoxAdapter(child: _sortSelector()),

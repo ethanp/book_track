@@ -30,16 +30,11 @@ class _ScrollPropagatingListViewState()
         final parentPosition = Scrollable.maybeOf(context)?.position;
         if (parentPosition == null) return true;
 
-        if (notification.velocity != 0) {
-          final target = parentPosition.pixels - notification.velocity * 0.3;
-          parentPosition.animateTo(
-            target.clamp(
-              parentPosition.minScrollExtent,
-              parentPosition.maxScrollExtent,
-            ),
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.decelerate,
-          );
+        if (notification.velocity != 0 &&
+            parentPosition is ScrollPositionWithSingleContext) {
+          // Same sign convention as this list's own position: positive means
+          // toward its end, so the page continues in the same direction.
+          parentPosition.goBallistic(notification.velocity);
         } else {
           parentPosition.jumpTo(
             parentPosition.pixels + notification.overscroll,

@@ -61,7 +61,8 @@ class const LibraryBookPage(final String bookId) extends ConsumerWidget {
       contentMaxWidth: double.infinity,
       appBar: EAppHeader(
         title: book.book.title,
-        subtitle: book.readingStatus.name,
+        subtitle: book.isAbandoned ? 'abandoned' : null,
+        subtitleColor: EColors.danger,
         actions: [ReadingProgressIndicator(book)],
       ),
       body: SafeArea(
