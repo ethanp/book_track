@@ -37,7 +37,7 @@ class const RollingAverageChart({
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(Icons.show_chart, size: 40, color: EColors.surfaceRaised),
-          const SizedBox(height: AppSpacing.sm),
+          ELayout.vSpace.sm,
           Text(
             'Start reading to see your pace!',
             style: AppTextStyles.bodySecondary,

@@ -30,21 +30,6 @@ abstract final class AppTextStyles() {
   static TextStyle get h2Fat => EText.headline.small.semibold;
 }
 
-abstract final class AppSpacing() {
-  static const double xs = 4;
-  static const double sm = 8;
-  static const double md = 12;
-  static const double lg = 16;
-  static const double xl = 24;
-  static const double xxl = 32;
-}
-
-abstract final class AppRadii() {
-  static const double sm = 10;
-  static const double md = 14;
-  static const double lg = 18;
-}
-
 abstract final class AppShadows() {
   static const BoxShadow card = BoxShadow(
     color: Color(0x47000000),

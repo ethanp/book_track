@@ -45,17 +45,17 @@ class const _SelectedLibraryProgressDay({
   Widget build(BuildContext context) {
     final tiles = DayProgressEntry.tilesForDate(date, books, context);
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(ELayout.spaceMd),
       decoration: BoxDecoration(
         color: EColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.sm),
+        borderRadius: ELayout.borderRadiusSm,
         border: Border.all(color: EColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(DateFormat('MMM d, yyyy').format(date), style: AppTextStyles.h5),
-          const SizedBox(height: AppSpacing.sm),
+          ELayout.vSpace.sm,
           if (tiles.isEmpty)
             Text('No reading activity', style: AppTextStyles.bodySecondary)
           else

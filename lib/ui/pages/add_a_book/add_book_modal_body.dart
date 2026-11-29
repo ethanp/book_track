@@ -35,7 +35,7 @@ class _AddBookModalBodyState() extends ConsumerState<AddBookModalBody> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(ELayout.spaceLg),
       child: _showManualForm ? manualFormView() : searchView(),
     );
   }
@@ -81,7 +81,7 @@ class _AddBookModalBodyState() extends ConsumerState<AddBookModalBody> {
 
   Widget manualAddButton() {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: ELayout.spaceLg),
       child: TextButton(
         onPressed: () => setState(() => _showManualForm = true),
         child: Text(

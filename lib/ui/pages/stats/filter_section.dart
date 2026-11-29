@@ -1,4 +1,3 @@
-import 'package:book_track/ui/common/design.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:book_track/ui/pages/stats/stats_providers.dart';
 import 'package:ethan_ui/ethan_ui.dart';
@@ -10,16 +9,16 @@ class const FilterSection() extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.sm,
-        AppSpacing.lg,
-        AppSpacing.xs,
+        ELayout.spaceLg,
+        ELayout.spaceSm,
+        ELayout.spaceLg,
+        ELayout.spaceXs,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _chipRow(_periodChips(ref)),
-          const SizedBox(height: AppSpacing.xs),
+          ELayout.vSpace.xs,
           _chipRow(_inclusionChips(ref)),
         ],
       ),
@@ -28,8 +27,8 @@ class const FilterSection() extends ConsumerWidget {
 
   Widget _chipRow(List<Widget> chips) {
     return Wrap(
-      spacing: AppSpacing.xs,
-      runSpacing: AppSpacing.xs,
+      spacing: ELayout.spaceXs,
+      runSpacing: ELayout.spaceXs,
       children: chips,
     );
   }

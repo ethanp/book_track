@@ -37,7 +37,7 @@ class _MyLibraryPageState() extends ConsumerState<MyLibraryPage> {
   Widget _addBookButton() {
     // The frosted tab bar is drawn over this screen's body by the outer
     // scaffold, so this scaffold's own button position does not clear it.
-    final BorderRadius pillRadius = BorderRadius.circular(26);
+    final BorderRadius pillRadius = ELayout.borderRadiusPill;
     return Padding(
       padding: EdgeInsets.only(
         right: ELayout.spaceMd,
@@ -57,21 +57,17 @@ class _MyLibraryPageState() extends ConsumerState<MyLibraryPage> {
             ),
             child: InkWell(
               onTap: () => AddBookSheet.show(context),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: ELayout.spaceLg,
+                  vertical: ELayout.spaceMd,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.add, size: 18, color: EColors.textPrimary),
-                    SizedBox(width: 6),
-                    Text(
-                      'Add book',
-                      style: TextStyle(
-                        color: EColors.textPrimary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    const Icon(Icons.add, size: 18, color: EColors.textPrimary),
+                    const SizedBox(width: 6),
+                    Text('Add book', style: EText.label.medium.semibold),
                   ],
                 ),
               ),
@@ -143,7 +139,7 @@ class _MyLibraryPageState() extends ConsumerState<MyLibraryPage> {
         itemCount: books.length,
         itemBuilder: (context, index) => BookTile(books[index]),
       ),
-      const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
+      SliverToBoxAdapter(child: ELayout.vSpace.lg),
     ];
   }
 
@@ -162,12 +158,12 @@ class _MyLibraryPageState() extends ConsumerState<MyLibraryPage> {
 
   Widget _sortSelector() {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.only(bottom: ELayout.spaceMd),
       child: Center(
         child: Wrap(
           alignment: WrapAlignment.center,
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
+          spacing: ELayout.spaceSm,
+          runSpacing: ELayout.spaceSm,
           children: _LibraryOrder.values.mapL(
             (orderValue) => EFilterChip(
               label: orderValue.label,
@@ -185,7 +181,7 @@ class _MyLibraryPageState() extends ConsumerState<MyLibraryPage> {
     _log.error('Error loading your library $err $stack');
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
+        padding: const EdgeInsets.all(ELayout.spaceXl),
         child: Column(
           children: [
             const Icon(
@@ -193,7 +189,7 @@ class _MyLibraryPageState() extends ConsumerState<MyLibraryPage> {
               color: EColors.danger,
               size: 40,
             ),
-            const SizedBox(height: AppSpacing.md),
+            ELayout.vSpace.md,
             Text(
               'Something went wrong loading your library.',
               style: AppTextStyles.body.copyWith(color: EColors.danger),
@@ -208,11 +204,11 @@ class _MyLibraryPageState() extends ConsumerState<MyLibraryPage> {
   Widget _waitingForFirstDownload() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
+        padding: const EdgeInsets.all(ELayout.spaceXl),
         child: Column(
           children: [
             const CircularProgressIndicator(),
-            const SizedBox(height: AppSpacing.md),
+            ELayout.vSpace.md,
             Text(
               ref.watch(syncStatusCaptionProvider),
               style: AppTextStyles.bodySecondary,
@@ -227,11 +223,11 @@ class _MyLibraryPageState() extends ConsumerState<MyLibraryPage> {
   Widget _loadingScreen() {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
+        padding: const EdgeInsets.all(ELayout.spaceXl),
         child: Column(
           children: [
             const CircularProgressIndicator(),
-            const SizedBox(height: AppSpacing.md),
+            ELayout.vSpace.md,
             Text('Loading your library...', style: AppTextStyles.bodySecondary),
           ],
         ),
@@ -242,8 +238,8 @@ class _MyLibraryPageState() extends ConsumerState<MyLibraryPage> {
   Widget _statusTitle(String name, int count) {
     return Padding(
       padding: const EdgeInsets.symmetric(
-        vertical: AppSpacing.sm,
-        horizontal: AppSpacing.xs,
+        vertical: ELayout.spaceSm,
+        horizontal: ELayout.spaceXs,
       ),
       child: Text('${name.capitalize} ($count)', style: EText.sectionTitle),
     );

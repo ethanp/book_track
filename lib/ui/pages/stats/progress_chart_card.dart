@@ -1,5 +1,4 @@
 import 'package:book_track/data_model.dart';
-import 'package:book_track/ui/common/design.dart';
 import 'package:book_track/ui/pages/stats/progress_by_period_chart.dart';
 import 'package:book_track/ui/pages/stats/rolling_average_chart.dart';
 import 'package:book_track/ui/pages/stats/stats_providers.dart';
@@ -22,9 +21,9 @@ class const ProgressChartCard({
             alignment: Alignment.centerLeft,
             child: Padding(
               padding: const EdgeInsets.only(
-                top: AppSpacing.lg,
-                bottom: AppSpacing.md,
-                left: AppSpacing.lg,
+                top: ELayout.spaceLg,
+                bottom: ELayout.spaceMd,
+                left: ELayout.spaceLg,
               ),
               child: Text('Reading progress', style: EText.sectionTitle),
             ),
@@ -45,21 +44,21 @@ class const ProgressChartCard({
   Widget _chartAndCaptionPanel(String label, Widget chart) {
     return Container(
       margin: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
+        ELayout.spaceMd,
         0,
-        AppSpacing.md,
-        AppSpacing.md,
+        ELayout.spaceMd,
+        ELayout.spaceMd,
       ),
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      padding: const EdgeInsets.only(top: ELayout.spaceSm),
       decoration: BoxDecoration(
         color: EColors.surfaceInset,
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderRadius: ELayout.borderRadiusMd,
         border: Border.all(color: EColors.border),
       ),
       child: Column(
         children: [
           Text(label, style: EText.cardTitle),
-          const SizedBox(height: AppSpacing.xs),
+          ELayout.vSpace.xs,
           SizedBox(
             height: 180,
             child: Padding(

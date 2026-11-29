@@ -128,11 +128,12 @@ class LibraryRepository(final PowerSyncDatabase _powerSync)
   }
 
   Future<String> _getOrCreateLibraryBookId(String bookId) async {
-    final existing = await _powerSync.getOptional(
+    final existingLibraryBookRow = await _powerSync.getOptional(
       'SELECT id FROM library_books WHERE book_id = ? LIMIT 1',
       [bookId],
     );
-    if (existing != null) return existing['id'] as String;
+    if (existingLibraryBookRow != null)
+      return existingLibraryBookRow['id'] as String;
     final libraryBookId = _uuid.v4();
     await _powerSync.upsert('library_books', {
       'id': libraryBookId,

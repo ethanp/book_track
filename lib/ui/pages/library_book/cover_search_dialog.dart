@@ -57,7 +57,7 @@ class _CoverSearchDialogState() extends State<CoverSearchDialog> {
     final List<Uint8List>? covers = snapshot.data;
     if (covers == null) {
       return const Padding(
-        padding: EdgeInsets.all(24),
+        padding: EdgeInsets.all(ELayout.spaceXl),
         child: Center(child: CircularProgressIndicator()),
       );
     }
@@ -90,7 +90,7 @@ class _CoverSearchDialogState() extends State<CoverSearchDialog> {
           ),
           Text(
             '${pixelSize.width.round()}×${pixelSize.height.round()}',
-            style: const TextStyle(fontSize: 11, color: EColors.textMuted),
+            style: EText.body.tiny.muted,
           ),
         ],
       ),

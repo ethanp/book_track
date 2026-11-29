@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:ethan_ui/ethan_ui.dart';
 import 'package:book_track/services/book_universe_service.dart';
 import 'package:book_track/ui/common/book_cover.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,7 +34,7 @@ class _CoverArtState() extends ConsumerState<CoverArt> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: ELayout.spaceMd),
       child: FutureBuilder(future: futureCoverArt, builder: imageOrPlaceholder),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:ethan_ui/ethan_ui.dart';
 import 'package:book_track/riverpods.dart';
 import 'package:book_track/services/book_universe_service.dart';
 import 'package:book_track/ui/common/book_cover.dart';
@@ -76,7 +77,7 @@ class const SearchResults() extends ConsumerWidget {
       width: 45,
       height: 60,
       bytes: book.coverArt,
-      borderRadius: AppRadii.sm,
+      borderRadius: ELayout.radiusSm,
     );
   }
 }

@@ -1,4 +1,3 @@
-import 'package:book_track/ui/common/design.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,16 +54,10 @@ class const DayOfWeekChart({required final Map<int, double> activityByDay})
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(day, style: AppTextStyles.caption.copyWith(fontSize: 10)),
+        ELayout.vSpace.xs,
+        Text(day, style: EText.body.tiny.tertiary),
         const SizedBox(height: 2),
-        Text(
-          '${dayValue.round()}%',
-          style: AppTextStyles.caption.copyWith(
-            fontSize: 9,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        Text('${dayValue.round()}%', style: EText.body.tiny.tertiary.semibold),
       ],
     );
   }

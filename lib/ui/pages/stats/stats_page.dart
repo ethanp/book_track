@@ -1,6 +1,5 @@
 import 'package:book_track/data_model.dart';
 import 'package:book_track/riverpods.dart';
-import 'package:book_track/ui/common/design.dart';
 import 'package:book_track/ui/pages/stats/filter_section.dart';
 import 'package:book_track/ui/pages/stats/format_breakdown_card.dart';
 import 'package:book_track/ui/pages/stats/progress_chart_card.dart';
@@ -80,12 +79,12 @@ class _StatsCardsListState() extends ConsumerState<_StatsCardsList> {
       key: const PageStorageKey('stats_scroll'),
       scrollCacheExtent: const ScrollCacheExtent.pixels(0),
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
+        horizontal: ELayout.spaceMd,
+        vertical: ELayout.spaceSm,
       ).plusBottomInset(context),
       itemCount: 7,
       itemBuilder: (context, index) => _statsCard(index),
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.lg),
+      separatorBuilder: (_, _) => ELayout.vSpace.lg,
     );
   }
 

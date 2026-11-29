@@ -58,13 +58,12 @@ class const DayProgressEntry({
                   Text(
                     book.book.title,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13),
+                    style: EText.label.medium,
                   ),
                   if (status != null)
                     Text(
                       status,
-                      style: TextStyle(
-                        fontSize: 11,
+                      style: EText.body.tiny.copyWith(
                         color: abandoned ? EColors.warning : EColors.accent,
                         fontWeight: FontWeight.w500,
                       ),
@@ -74,8 +73,7 @@ class const DayProgressEntry({
             ),
             Text(
               progressLabel,
-              style: const TextStyle(
-                fontSize: 12,
+              style: EText.label.small.copyWith(
                 color: EColors.success,
                 fontWeight: FontWeight.w600,
               ),

@@ -23,7 +23,7 @@ class const SummaryStatsCard({
           _title(),
           _statusRow(stats),
           _totalsAndStreakRow(stats),
-          const SizedBox(height: AppSpacing.lg),
+          ELayout.vSpace.lg,
         ],
       ),
     );
@@ -34,9 +34,9 @@ class const SummaryStatsCard({
       alignment: Alignment.centerLeft,
       child: Padding(
         padding: const EdgeInsets.only(
-          top: AppSpacing.lg,
-          bottom: AppSpacing.lg,
-          left: AppSpacing.lg,
+          top: ELayout.spaceLg,
+          bottom: ELayout.spaceLg,
+          left: ELayout.spaceLg,
         ),
         child: Text('Your reading stats', style: EText.sectionTitle),
       ),
@@ -46,8 +46,8 @@ class const SummaryStatsCard({
   Widget _statusRow(SummaryStats stats) {
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
+        horizontal: ELayout.spaceLg,
+        vertical: ELayout.spaceSm,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -64,8 +64,8 @@ class const SummaryStatsCard({
   Widget _totalsAndStreakRow(SummaryStats stats) {
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
+        horizontal: ELayout.spaceLg,
+        vertical: ELayout.spaceSm,
       ),
       child: Row(
         children: [
@@ -94,18 +94,14 @@ class const SummaryStatsCard({
         Text(
           '$days days',
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: EColors.textPrimary,
-          ),
+          style: EText.body.large.bold,
         ),
         Text(label, textAlign: TextAlign.center, style: AppTextStyles.caption),
         if (dateRange != null && dateRange.isNotEmpty)
           Text(
             dateRange,
             textAlign: TextAlign.center,
-            style: AppTextStyles.caption.copyWith(fontSize: 10),
+            style: EText.body.tiny.tertiary,
           ),
       ],
     );
@@ -117,13 +113,9 @@ class const SummaryStatsCard({
         Text(
           statValue,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: EColors.accent,
-          ),
+          style: EText.body.large.bold.accent,
         ),
-        const SizedBox(height: AppSpacing.xs),
+        ELayout.vSpace.xs,
         Text(label, textAlign: TextAlign.center, style: AppTextStyles.caption),
       ],
     );

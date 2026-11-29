@@ -29,17 +29,17 @@ class const FormatsSection(final LibraryBook libraryBook)
   ) async {
     final existingTypes = libraryBook.formats.map((f) => f.format).toSet();
 
-    final result = await showDialog<(BookFormat, int)?>(
+    final addedFormat = await showDialog<(BookFormat, int)?>(
       context: context,
       builder: (context) => AddFormatSheet(existingTypes: existingTypes),
     );
 
-    if (result == null) return;
+    if (addedFormat == null) return;
     final libraryRepository = await ref.read(libraryRepositoryProvider.future);
     await libraryRepository.formats.addFormat(
       libraryBookId: libraryBook.id,
-      format: result.$1,
-      length: result.$2,
+      format: addedFormat.$1,
+      length: addedFormat.$2,
     );
     ref.invalidate(userLibraryProvider);
   }
@@ -58,7 +58,7 @@ class const FormatsSection(final LibraryBook libraryBook)
     List<LibraryBookFormat> formats,
   ) {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(ELayout.spaceLg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

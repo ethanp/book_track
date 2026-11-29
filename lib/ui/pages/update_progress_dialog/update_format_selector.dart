@@ -18,7 +18,10 @@ class const UpdateFormatSelector({
           showSelectedIcon: false,
           style: ButtonStyle(
             backgroundColor: ifSelected(EColors.accent, otw: EColors.border),
-            foregroundColor: ifSelected(Colors.white, otw: EColors.textPrimary),
+            foregroundColor: ifSelected(
+              EColors.textPrimary,
+              otw: EColors.textPrimary,
+            ),
             visualDensity: VisualDensity.comfortable,
           ),
           selected: {currentlySelectedFormat},
@@ -49,7 +52,7 @@ class const UpdateFormatSelector({
     return formatLabels.entries.mapL(
       (format) => ButtonSegment(
         value: format.key,
-        label: Text(format.value, style: TextStyle(fontSize: 12)),
+        label: Text(format.value, style: EText.label.small.primary),
       ),
     );
   }

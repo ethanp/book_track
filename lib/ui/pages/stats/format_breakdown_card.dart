@@ -27,12 +27,12 @@ class const FormatBreakdownCard({
         mainAxisSize: MainAxisSize.min,
         children: [
           _title(),
-          const SizedBox(height: AppSpacing.sm),
+          ELayout.vSpace.sm,
           if (booksInPeriod.isEmpty)
             _emptyState()
           else
             _chartContent(booksInPeriod),
-          const SizedBox(height: AppSpacing.lg),
+          ELayout.vSpace.lg,
         ],
       ),
     );
@@ -43,9 +43,9 @@ class const FormatBreakdownCard({
       alignment: Alignment.centerLeft,
       child: Padding(
         padding: const EdgeInsets.only(
-          top: AppSpacing.lg,
-          bottom: AppSpacing.md,
-          left: AppSpacing.lg,
+          top: ELayout.spaceLg,
+          bottom: ELayout.spaceMd,
+          left: ELayout.spaceLg,
         ),
         child: Text('Reading by format', style: EText.sectionTitle),
       ),
@@ -59,7 +59,7 @@ class const FormatBreakdownCard({
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(Icons.menu_book, size: 40, color: EColors.surfaceRaised),
-          const SizedBox(height: AppSpacing.sm),
+          ELayout.vSpace.sm,
           Text('No books in this period', style: AppTextStyles.bodySecondary),
         ],
       ),
@@ -67,15 +67,17 @@ class const FormatBreakdownCard({
   }
 
   Widget _chartContent(List<LibraryBook> booksInPeriod) {
-    final data = _progressByFormat(booksInPeriod);
-    if (data.isEmpty) return _emptyState();
+    final progressByFormat = _progressByFormat(booksInPeriod);
+    if (progressByFormat.isEmpty) return _emptyState();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceLg),
       child: Row(
         children: [
-          Expanded(child: SizedBox(height: 150, child: _donut(data))),
-          _legend(data),
+          Expanded(
+            child: SizedBox(height: 150, child: _donut(progressByFormat)),
+          ),
+          _legend(progressByFormat),
         ],
       ),
     );
@@ -128,7 +130,7 @@ class const FormatBreakdownCard({
     final total = data.values.sum;
     final share = total > 0 ? (formatValue / total * 100) : 0.0;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      padding: const EdgeInsets.symmetric(vertical: ELayout.spaceXs),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -140,7 +142,7 @@ class const FormatBreakdownCard({
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          ELayout.hSpace.sm,
           Text(
             '${format.label} (${share.round()}%)',
             style: AppTextStyles.caption,

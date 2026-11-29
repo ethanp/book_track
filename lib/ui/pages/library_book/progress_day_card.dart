@@ -29,7 +29,7 @@ class const ProgressDayCard(
   Widget _card() {
     return ESurface(
       kind: ESurfaceKind.panel,
-      padding: const EdgeInsets.all(AppSpacing.sm),
+      padding: const EdgeInsets.all(ELayout.spaceSm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [_dayHeader(), _sessionsWell()],
@@ -41,7 +41,7 @@ class const ProgressDayCard(
     final ProgressSincePrevious? progressGained =
         progressEventDay.progressGained;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.only(bottom: ELayout.spaceSm),
       child: Row(
         children: [
           Expanded(
@@ -75,7 +75,7 @@ class const ProgressDayCard(
         border: Border.all(color: EColors.border),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceSm),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -98,7 +98,7 @@ class const ProgressDayCard(
 
   Widget _plusText(String caption) {
     return Padding(
-      padding: const EdgeInsets.only(left: AppSpacing.sm),
+      padding: const EdgeInsets.only(left: ELayout.spaceSm),
       child: Text(
         caption,
         style: AppTextStyles.body.copyWith(

@@ -335,23 +335,23 @@ class _BooksProgressChartState() extends State<BooksProgressChart> {
 
     return Material(
       color: EColors.background.withValues(alpha: 0.94),
-      borderRadius: BorderRadius.circular(AppRadii.sm),
+      borderRadius: ELayout.borderRadiusSm,
       child: InkWell(
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => LibraryBookPage(selected.book.id),
           ),
         ),
-        borderRadius: BorderRadius.circular(AppRadii.sm),
+        borderRadius: ELayout.borderRadiusSm,
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.sm,
+            horizontal: ELayout.spaceSm,
+            vertical: ELayout.spaceSm,
           ),
           child: Row(
             children: [
               _bookCover(selected.book, size: 40),
-              const SizedBox(width: AppSpacing.sm),
+              ELayout.hSpace.sm,
               Expanded(
                 child: Text(
                   selected.book.book.title,
@@ -360,17 +360,15 @@ class _BooksProgressChartState() extends State<BooksProgressChart> {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
+              ELayout.hSpace.sm,
               Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
                     '${selected.percent.round()}%',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: EHeatmapIntensity.colorAt(selected.percent / 100),
+                    style: EText.body.medium.bold.withColor(
+                      EHeatmapIntensity.colorAt(selected.percent / 100),
                     ),
                   ),
                   Text(dateStr, style: AppTextStyles.caption),
@@ -446,7 +444,7 @@ class _BooksProgressChartState() extends State<BooksProgressChart> {
                   ),
                 ),
                 const SizedBox(width: 4),
-                Text(format.label, style: const TextStyle(fontSize: 11)),
+                Text(format.label, style: EText.body.tiny),
               ],
             ),
           ),
@@ -469,18 +467,18 @@ class _BooksProgressChartState() extends State<BooksProgressChart> {
     final eventsByDate = <DateTime, ProgressEvent>{};
     for (final event in events) {
       final date = event.end.startOfDay;
-      final existing = eventsByDate[date];
-      if (existing == null) {
+      final existingEvent = eventsByDate[date];
+      if (existingEvent == null) {
         eventsByDate[date] = event;
         continue;
       }
-      final existingPercent = book.progressPercentAt(existing);
+      final existingPercent = book.progressPercentAt(existingEvent);
       final currentPercent = book.progressPercentAt(event);
       if (currentPercent != null &&
           (existingPercent == null || currentPercent > existingPercent)) {
         eventsByDate[date] = event;
       } else if (existingPercent == null && currentPercent == null) {
-        if (event.end.isAfter(existing.end)) {
+        if (event.end.isAfter(existingEvent.end)) {
           eventsByDate[date] = event;
         }
       }

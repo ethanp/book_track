@@ -29,7 +29,7 @@ class _SearchResultDetailPage() extends ConsumerState<SearchResultDetailPage> {
       appBar: EAppHeader(title: widget.book.title),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(ELayout.spaceLg),
           child: Column(
             children: [CoverArt(widget.book), bookMetadata(), formatButtons()],
           ),
@@ -73,7 +73,7 @@ class _SearchResultDetailPage() extends ConsumerState<SearchResultDetailPage> {
     final isAudiobook = bookType == BookFormat.audiobook;
     final initialLength = widget.book.numPagesMedian;
 
-    final result = await showDialog<int>(
+    final chosenLength = await showDialog<int>(
       context: context,
       builder: (context) => SearchResultLengthDialog(
         isAudiobook: isAudiobook,
@@ -81,8 +81,8 @@ class _SearchResultDetailPage() extends ConsumerState<SearchResultDetailPage> {
       ),
     );
 
-    if (result != null && mounted) {
-      await addBookToLibrary(bookType, result);
+    if (chosenLength != null && mounted) {
+      await addBookToLibrary(bookType, chosenLength);
     }
   }
 

@@ -1,3 +1,4 @@
+import 'package:ethan_ui/ethan_ui.dart';
 import 'package:book_track/data_model/library_book_format.dart';
 import 'package:book_track/riverpods.dart';
 import 'package:book_track/sync/library_providers.dart';
@@ -56,7 +57,7 @@ class _EditFormatLengthDialogState() extends State<EditFormatLengthDialog> {
     return AlertDialog(
       title: Text('Edit ${widget.format.format.label} length'),
       content: Padding(
-        padding: const EdgeInsets.only(top: 16),
+        padding: const EdgeInsets.only(top: ELayout.spaceLg),
         child: LengthInput(
           controller: _controller,
           onChanged: () => setState(() {}),

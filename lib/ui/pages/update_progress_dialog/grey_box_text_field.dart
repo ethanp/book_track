@@ -34,7 +34,7 @@ class _GreyBoxTextFieldState() extends ConsumerState<GreyBoxTextField> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.all(ELayout.spaceLg),
       child: TextField(
         focusNode: _focusNode,
         enableSuggestions: false,
@@ -46,17 +46,17 @@ class _GreyBoxTextFieldState() extends ConsumerState<GreyBoxTextField> {
           fillColor: _focusNode.hasFocus
               ? EColors.surfaceRaised
               : EColors.surfaceInset,
-          contentPadding: const EdgeInsets.all(12),
+          contentPadding: const EdgeInsets.all(ELayout.spaceMd),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: ELayout.borderRadiusSm,
             borderSide: BorderSide.none,
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: ELayout.borderRadiusSm,
             borderSide: BorderSide.none,
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: ELayout.borderRadiusSm,
             borderSide: const BorderSide(
               color: EColors.textSecondary,
               width: 1.5,

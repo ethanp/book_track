@@ -46,7 +46,7 @@ class const RecentBooksWidget({
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Books read in this period', style: EText.cardTitle),
-        const SizedBox(height: AppSpacing.sm),
+        ELayout.vSpace.sm,
         Expanded(
           child: ScrollPropagatingListView(
             itemCount: booksWithProgress.length,
@@ -64,7 +64,7 @@ class const RecentBooksWidget({
                 child: Row(
                   children: [
                     _bookCover(book),
-                    const SizedBox(width: AppSpacing.sm),
+                    ELayout.hSpace.sm,
                     Expanded(
                       child: Text(
                         book.book.title,

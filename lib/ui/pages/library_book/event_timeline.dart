@@ -1,5 +1,5 @@
+import 'package:ethan_ui/ethan_ui.dart';
 import 'package:book_track/data_model.dart';
-import 'package:book_track/ui/common/design.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,7 +10,7 @@ class const EventTimeline(final LibraryBook libraryBook)
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(ELayout.spaceLg),
       child: Column(
         children: libraryBook.progressEventDays.reversed.mapL(
           (day) => ProgressDayCard(libraryBook, day),

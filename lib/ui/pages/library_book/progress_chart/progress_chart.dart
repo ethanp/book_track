@@ -27,7 +27,7 @@ class const ProgressChart(final LibraryBook initialBook)
       }
       if (!latestBook.formats.any((format) => format.hasLength)) {
         return Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(ELayout.spaceLg),
           child: Text(
             "Set a length for at least one format to see progress chart.",
             style: AppTextStyles.bodySecondary,
@@ -41,19 +41,19 @@ class const ProgressChart(final LibraryBook initialBook)
   Widget _chartCard(LibraryBook latestBook) {
     return Container(
       margin: const EdgeInsets.only(
-        left: AppSpacing.lg,
-        right: AppSpacing.lg,
-        top: AppSpacing.xl,
+        left: ELayout.spaceLg,
+        right: ELayout.spaceLg,
+        top: ELayout.spaceXl,
       ),
       decoration: BoxDecoration(
         color: EColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderRadius: ELayout.borderRadiusMd,
         boxShadow: const [AppShadows.card],
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xs,
+          horizontal: ELayout.spaceSm,
+          vertical: ELayout.spaceXs,
         ),
         child: Column(
           children: [
@@ -77,8 +77,8 @@ class const ProgressChart(final LibraryBook initialBook)
     final String? paceDisplay = latestBook.averagePaceDisplay;
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
+        horizontal: ELayout.spaceSm,
+        vertical: ELayout.spaceXs,
       ),
       child: Row(
         children: [
@@ -99,7 +99,12 @@ class const ProgressChart(final LibraryBook initialBook)
   }
 
   Widget _chart(LibraryBook latestBook) => Padding(
-    padding: const EdgeInsets.only(right: 24, bottom: 12, left: 4, top: 8),
+    padding: const EdgeInsets.only(
+      right: ELayout.spaceXl,
+      bottom: ELayout.spaceMd,
+      left: ELayout.spaceXs,
+      top: ELayout.spaceSm,
+    ),
     child: BooksProgressChart(
       books: [latestBook],
       colorByFormat: true,

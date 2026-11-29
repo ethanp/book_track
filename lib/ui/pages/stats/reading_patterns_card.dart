@@ -18,18 +18,18 @@ class const ReadingPatternsCard({
     return ECard(
       padding: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(ELayout.spaceLg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.only(bottom: ELayout.spaceSm),
               child: Text('Reading patterns', style: EText.sectionTitle),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            ELayout.vSpace.lg,
             Text('Most active days (by progress)', style: EText.cardTitle),
-            const SizedBox(height: AppSpacing.sm),
+            ELayout.vSpace.sm,
             if (data.activityByDayOfWeek.isEmpty)
               _emptyState()
             else

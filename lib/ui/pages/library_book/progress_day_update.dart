@@ -18,7 +18,7 @@ class const ProgressDayUpdate(
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      padding: const EdgeInsets.symmetric(vertical: ELayout.spaceXs),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -66,7 +66,7 @@ class const ProgressDayUpdate(
 
   Widget _readoutCell(String caption) {
     return Padding(
-      padding: const EdgeInsets.only(left: AppSpacing.sm),
+      padding: const EdgeInsets.only(left: ELayout.spaceSm),
       child: Text(
         caption,
         style: AppTextStyles.caption.copyWith(color: EColors.textMuted),
@@ -76,7 +76,7 @@ class const ProgressDayUpdate(
 
   Widget _plusCell(String caption) {
     return Padding(
-      padding: const EdgeInsets.only(left: AppSpacing.sm),
+      padding: const EdgeInsets.only(left: ELayout.spaceSm),
       child: Text(
         caption,
         style: AppTextStyles.caption.copyWith(

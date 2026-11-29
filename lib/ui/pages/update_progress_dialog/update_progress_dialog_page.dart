@@ -144,7 +144,7 @@ class _UpdateProgressDialogState()
     final currentFormatId = _selectedFormat?.id ?? widget.book.formats.first.id;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: ELayout.spaceMd),
       child: Column(
         children: [
           Text('Format:', style: EText.label.small),

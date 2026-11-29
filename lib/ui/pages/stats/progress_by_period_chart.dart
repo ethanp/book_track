@@ -159,7 +159,7 @@ class _ProgressByPeriodChartState() extends State<ProgressByPeriodChart> {
 
   Widget _periodTotals(_ProgressLines progressLines, DateTime bucket) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      padding: const EdgeInsets.only(bottom: ELayout.spaceXs),
       child: Text(
         '${_tooltipDateString(bucket)} · ${progressLines.lines.map((line) {
           final match = line.data.where((point) => point.date == bucket);
@@ -183,14 +183,14 @@ class _ProgressByPeriodChartState() extends State<ProgressByPeriodChart> {
   Widget _legendRow(_ProgressLines progressLines) {
     return Padding(
       padding: const EdgeInsets.only(
-        right: AppSpacing.sm,
-        bottom: AppSpacing.xs,
+        right: ELayout.spaceSm,
+        bottom: ELayout.spaceXs,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: progressLines.lines.mapL(
           (line) => Padding(
-            padding: const EdgeInsets.only(left: AppSpacing.md),
+            padding: const EdgeInsets.only(left: ELayout.spaceMd),
             child: _legendItem(line.color, line.name),
           ),
         ),
@@ -213,7 +213,7 @@ class _ProgressByPeriodChartState() extends State<ProgressByPeriodChart> {
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          Text(label, style: AppTextStyles.caption.copyWith(fontSize: 9)),
+          Text(label, style: EText.body.tiny.tertiary),
         ],
       ),
     );

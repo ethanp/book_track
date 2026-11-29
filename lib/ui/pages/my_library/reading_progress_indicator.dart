@@ -18,11 +18,7 @@ class const ReadingProgressIndicator(final LibraryBook book)
           children: [
             Text(
               '${book.progressPercentage}%',
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w400,
-                color: EColors.textPrimary,
-              ),
+              style: EText.label.medium.copyWith(fontWeight: FontWeight.w400),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),
@@ -30,11 +26,7 @@ class const ReadingProgressIndicator(final LibraryBook book)
             ),
             Text(
               book.currentBookProgressString ?? '',
-              style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w400,
-                color: EColors.textSecondary,
-              ),
+              style: EText.body.tiny.secondary,
             ),
           ],
         ),

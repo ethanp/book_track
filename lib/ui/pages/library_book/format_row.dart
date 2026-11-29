@@ -31,8 +31,7 @@ class const FormatRow({
         onTap: onLengthEditActivated,
         child: Text(
           format.lengthDisplay,
-          style: TextStyle(
-            fontSize: 13,
+          style: EText.label.medium.copyWith(
             color: format.hasLength ? EColors.textMuted : EColors.accentGlow,
           ),
         ),

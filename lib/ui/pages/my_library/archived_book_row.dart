@@ -1,3 +1,4 @@
+import 'package:ethan_ui/ethan_ui.dart';
 import 'package:book_track/data_model.dart';
 import 'package:book_track/ui/common/book_cover.dart';
 import 'package:book_track/ui/common/design.dart';
@@ -16,7 +17,7 @@ class const ArchivedBookRow(final LibraryBook book) extends StatelessWidget {
         context,
       ).push(MaterialPageRoute<void>(builder: (_) => LibraryBookPage(book.id))),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(vertical: ELayout.spaceSm),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -25,7 +26,7 @@ class const ArchivedBookRow(final LibraryBook book) extends StatelessWidget {
               height: _coverHeight,
               bytes: book.book.coverArt,
             ),
-            const SizedBox(width: AppSpacing.md),
+            ELayout.hSpace.md,
             Expanded(child: _copy()),
           ],
         ),

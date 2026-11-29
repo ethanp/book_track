@@ -23,7 +23,12 @@ class const BookPropertiesEditor(final LibraryBook libraryBook)
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(userLibraryProvider);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      padding: const EdgeInsets.fromLTRB(
+        ELayout.spaceLg,
+        ELayout.spaceLg,
+        ELayout.spaceLg,
+        0,
+      ),
       child: _PropertiesCard(libraryBook),
     );
   }

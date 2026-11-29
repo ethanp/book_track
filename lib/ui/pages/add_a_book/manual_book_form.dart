@@ -116,9 +116,9 @@ class _ManualBookFormState() extends ConsumerState<ManualBookForm> {
               hintText: placeholder,
               filled: true,
               fillColor: EColors.surfaceInset,
-              contentPadding: const EdgeInsets.all(12),
+              contentPadding: const EdgeInsets.all(ELayout.spaceMd),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: ELayout.borderRadiusSm,
                 borderSide: BorderSide.none,
               ),
             ),
@@ -151,7 +151,9 @@ class _ManualBookFormState() extends ConsumerState<ManualBookForm> {
           onPressed: () => selectFormat(format),
           style: FilledButton.styleFrom(
             backgroundColor: isSelected ? format.color : EColors.surfaceRaised,
-            foregroundColor: isSelected ? Colors.white : EColors.textPrimary,
+            foregroundColor: isSelected
+                ? EColors.textPrimary
+                : EColors.textPrimary,
             padding: const EdgeInsets.symmetric(vertical: 8),
             minimumSize: Size.zero,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -159,7 +161,7 @@ class _ManualBookFormState() extends ConsumerState<ManualBookForm> {
           child: Text(
             format.label,
             style: AppTextStyles.caption.copyWith(
-              color: isSelected ? Colors.white : EColors.textPrimary,
+              color: isSelected ? EColors.textPrimary : EColors.textPrimary,
             ),
           ),
         ),
@@ -208,7 +210,7 @@ class _ManualBookFormState() extends ConsumerState<ManualBookForm> {
               height: 20,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: Colors.white,
+                color: EColors.textPrimary,
               ),
             )
           : const Text('Add to Library'),

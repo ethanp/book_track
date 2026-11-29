@@ -1,4 +1,3 @@
-import 'package:book_track/ui/common/design.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,10 +8,13 @@ class const LibraryBookDetailSurface({required final Widget child})
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(
+        horizontal: ELayout.spaceMd,
+        vertical: 10,
+      ),
       decoration: BoxDecoration(
         color: EColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderRadius: ELayout.borderRadiusMd,
         border: Border.all(color: EColors.border, width: 0.5),
       ),
       child: child,

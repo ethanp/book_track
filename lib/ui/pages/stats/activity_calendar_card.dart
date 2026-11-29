@@ -1,5 +1,4 @@
 import 'package:book_track/data_model.dart';
-import 'package:book_track/ui/common/design.dart';
 import 'package:book_track/ui/pages/stats/calendar_heatmap.dart';
 import 'package:book_track/ui/pages/stats/library_progress_calendar.dart';
 import 'package:book_track/ui/pages/stats/reading_activity_data.dart';
@@ -37,7 +36,7 @@ class _ActivityCalendarCardState() extends State<ActivityCalendarCard> {
           _titleRow(),
           if (_showCharts)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceMd),
               child: ECalendarCharts(
                 dailyMeasures: LibraryProgressCalendar.allTimeDailyMeasures(
                   activityByDay: data.activityByDay,
@@ -50,23 +49,23 @@ class _ActivityCalendarCardState() extends State<ActivityCalendarCard> {
             )
           else
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceMd),
               child: CalendarHeatmap(
                 activityByDay: data.activityByDay,
                 books: widget.books,
                 periodCutoff: widget.periodCutoff,
               ),
             ),
-          const SizedBox(height: AppSpacing.md),
+          ELayout.vSpace.md,
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceMd),
             child: EHeatmapLegend(
               scale: LibraryProgressCalendar.scaleFor(
                 data.activityByDay.values,
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          ELayout.vSpace.lg,
         ],
       ),
     );
@@ -75,10 +74,10 @@ class _ActivityCalendarCardState() extends State<ActivityCalendarCard> {
   Widget _titleRow() {
     return Padding(
       padding: const EdgeInsets.only(
-        top: AppSpacing.lg,
-        bottom: AppSpacing.md,
-        left: AppSpacing.lg,
-        right: AppSpacing.md,
+        top: ELayout.spaceLg,
+        bottom: ELayout.spaceMd,
+        left: ELayout.spaceLg,
+        right: ELayout.spaceMd,
       ),
       child: Row(
         children: [

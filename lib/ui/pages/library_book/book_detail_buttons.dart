@@ -26,11 +26,11 @@ class const BookDetailButtons(final LibraryBook book) extends ConsumerWidget {
             actionIndex < actions.length;
             actionIndex += 2
           ) ...[
-            if (actionIndex > 0) const SizedBox(height: ELayout.spaceSm),
+            if (actionIndex > 0) ELayout.vSpace.sm,
             Row(
               children: [
                 Expanded(child: actions[actionIndex]),
-                const SizedBox(width: ELayout.spaceSm),
+                ELayout.hSpace.sm,
                 Expanded(
                   child: actionIndex + 1 < actions.length
                       ? actions[actionIndex + 1]

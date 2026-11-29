@@ -23,7 +23,7 @@ class const BookTile(final LibraryBook book) extends ConsumerWidget {
       confirmDismiss: (direction) => UpdateProgressDialogPage.show(ref, book),
       background: _addProgressReveal(),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(vertical: ELayout.spaceSm),
         child: LayoutBuilder(builder: _flushCard),
       ),
     );
@@ -37,7 +37,7 @@ class const BookTile(final LibraryBook book) extends ConsumerWidget {
             _coverAspectSlack,
         constraints.maxWidth,
       ),
-      leadingGap: AppSpacing.md,
+      leadingGap: ELayout.spaceMd,
       onActivated: () => Navigator.of(
         context,
       ).push(MaterialPageRoute<void>(builder: (_) => LibraryBookPage(book.id))),
@@ -70,17 +70,17 @@ class const BookTile(final LibraryBook book) extends ConsumerWidget {
     final AverageReadingPace? readingPace = book.averageReadingPace;
     return Padding(
       padding: const EdgeInsets.only(
-        top: AppSpacing.sm,
-        right: AppSpacing.md,
-        bottom: AppSpacing.sm,
+        top: ELayout.spaceSm,
+        right: ELayout.spaceMd,
+        bottom: ELayout.spaceSm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _identity(),
-          const SizedBox(height: AppSpacing.sm),
+          ELayout.vSpace.sm,
           _schedule(readingPace),
-          const SizedBox(height: AppSpacing.sm),
+          ELayout.vSpace.sm,
           _progress(),
         ],
       ),
@@ -149,22 +149,15 @@ class const BookTile(final LibraryBook book) extends ConsumerWidget {
     return Container(
       decoration: BoxDecoration(
         color: EColors.success,
-        borderRadius: BorderRadius.circular(AppRadii.sm),
+        borderRadius: ELayout.borderRadiusSm,
       ),
       alignment: Alignment.centerLeft,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: const Row(
+      padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceLg),
+      child: Row(
         children: [
-          Icon(Icons.add, color: Colors.white, size: 18),
-          SizedBox(width: AppSpacing.xs),
-          Text(
-            'Log progress',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          const Icon(Icons.add, color: EColors.textPrimary, size: 18),
+          ELayout.hSpace.xs,
+          Text('Log progress', style: EText.label.large),
         ],
       ),
     );

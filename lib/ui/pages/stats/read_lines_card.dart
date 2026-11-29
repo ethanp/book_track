@@ -1,6 +1,5 @@
 import 'package:book_track/data_model.dart';
 import 'package:book_track/ui/common/books_progress_chart/books_progress_chart.dart';
-import 'package:book_track/ui/common/design.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,9 +23,9 @@ class const ReadLinesCard({
       alignment: Alignment.centerLeft,
       child: Padding(
         padding: const EdgeInsets.only(
-          top: AppSpacing.lg,
-          bottom: AppSpacing.xl,
-          left: AppSpacing.lg,
+          top: ELayout.spaceLg,
+          bottom: ELayout.spaceXl,
+          left: ELayout.spaceLg,
         ),
         child: Text('Read lines', style: EText.sectionTitle),
       ),
