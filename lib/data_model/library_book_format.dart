@@ -1,4 +1,4 @@
-import 'package:book_track/data_model.dart';
+import 'package:books/data_model.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 
 /// Represents a specific format (edition) of a book in the user's library.

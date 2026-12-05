@@ -1,5 +1,5 @@
-import 'package:book_track/riverpods.dart';
-import 'package:book_track/ui/common/design.dart';
+import 'package:books/riverpods.dart';
+import 'package:books/ui/common/design.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const ResultsCount(final BookSearchResults searchResult)

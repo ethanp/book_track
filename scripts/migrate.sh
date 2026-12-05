@@ -1,7 +1,7 @@
 #!/bin/bash
-# Apply a book_track migration via the shared infra migrate script.
+# Apply a books migration via the shared infra migrate script.
 #
-# Usage (from Flutter/book_track):
+# Usage (from Flutter/books):
 #   ./scripts/migrate.sh migrations/001_initial.sql
 #   ./scripts/migrate.sh --full migrations/001_initial.sql
 
@@ -38,4 +38,4 @@ if [ ! -f "$MIGRATION_FILE" ]; then
   exit 1
 fi
 
-exec "$INFRA_ROOT/migrate.sh" "${MODE_ARGS[@]}" --app book_track "$MIGRATION_FILE"
+exec "$INFRA_ROOT/migrate.sh" "${MODE_ARGS[@]}" --app books "$MIGRATION_FILE"

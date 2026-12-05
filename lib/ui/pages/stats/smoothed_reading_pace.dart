@@ -1,4 +1,4 @@
-import 'package:book_track/ui/common/centered_moving_average.dart';
+import 'package:books/ui/common/centered_moving_average.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 
 class const ReadingPacePoint({

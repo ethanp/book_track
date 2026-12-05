@@ -1,22 +1,22 @@
-# PowerSync Open Edition Configuration for book_track
+# PowerSync Open Edition Configuration for books
 
 replication:
   connections:
     - type: postgresql
       hostname: postgres
       port: 5432
-      database: book_track
-      username: book_track
+      database: books
+      username: books
       password: !env PS_PG_PASSWORD
       sslmode: disable
-      id: book_track
+      id: books
 
 storage:
   type: postgresql
   hostname: postgres
   port: 5432
-  database: book_track
-  username: book_track
+  database: books
+  username: books
   password: !env PS_PG_PASSWORD
   sslmode: disable
 
@@ -24,7 +24,7 @@ client_auth:
   jwks:
     keys:
       - kty: oct
-        kid: book-track-dev-key
+        kid: books-dev-key
         k: !env PS_JWT_KEY
         alg: HS256
   audience:

@@ -1,5 +1,5 @@
 import 'package:ethan_ui/ethan_ui.dart';
-import 'package:book_track/ui/common/length_input.dart';
+import 'package:books/ui/common/length_input.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const SearchResultLengthDialog({

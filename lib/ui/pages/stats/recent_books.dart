@@ -1,8 +1,8 @@
-import 'package:book_track/data_model.dart';
-import 'package:book_track/ui/common/book_cover.dart';
-import 'package:book_track/ui/common/design.dart';
-import 'package:book_track/ui/common/scroll_propagating_list_view.dart';
-import 'package:book_track/ui/pages/library_book/library_book_page.dart';
+import 'package:books/data_model.dart';
+import 'package:books/ui/common/book_cover.dart';
+import 'package:books/ui/common/design.dart';
+import 'package:books/ui/common/scroll_propagating_list_view.dart';
+import 'package:books/ui/pages/library_book/library_book_page.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 

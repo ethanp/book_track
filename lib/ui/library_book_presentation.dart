@@ -1,4 +1,4 @@
-import 'package:book_track/data_model.dart';
+import 'package:books/data_model.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 
 /// UI copy derived from [LibraryBook]. The model only knows logged progress.

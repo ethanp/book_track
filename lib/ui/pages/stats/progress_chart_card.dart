@@ -1,7 +1,7 @@
-import 'package:book_track/data_model.dart';
-import 'package:book_track/ui/pages/stats/progress_by_period_chart.dart';
-import 'package:book_track/ui/pages/stats/rolling_average_chart.dart';
-import 'package:book_track/ui/pages/stats/stats_providers.dart';
+import 'package:books/data_model.dart';
+import 'package:books/ui/pages/stats/progress_by_period_chart.dart';
+import 'package:books/ui/pages/stats/rolling_average_chart.dart';
+import 'package:books/ui/pages/stats/stats_providers.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';

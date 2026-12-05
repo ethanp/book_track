@@ -1,4 +1,4 @@
-import 'package:book_track/data_model.dart';
+import 'package:books/data_model.dart';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:powersync/powersync.dart';
 import 'package:uuid/uuid.dart';

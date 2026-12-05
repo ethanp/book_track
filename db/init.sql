@@ -1,4 +1,4 @@
--- book_track schema for PowerSync (TEXT ids = client UUIDs)
+-- books schema for PowerSync (TEXT ids = client UUIDs)
 
 CREATE TABLE IF NOT EXISTS books (
     id TEXT PRIMARY KEY,

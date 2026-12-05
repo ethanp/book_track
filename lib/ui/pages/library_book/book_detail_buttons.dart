@@ -1,8 +1,8 @@
-import 'package:book_track/data_model.dart';
-import 'package:book_track/riverpods.dart';
-import 'package:book_track/sync/library_providers.dart';
-import 'package:book_track/ui/common/confirmation_dialog.dart';
-import 'package:book_track/ui/pages/update_progress_dialog/update_progress_dialog_page.dart';
+import 'package:books/data_model.dart';
+import 'package:books/riverpods.dart';
+import 'package:books/sync/library_providers.dart';
+import 'package:books/ui/common/confirmation_dialog.dart';
+import 'package:books/ui/pages/update_progress_dialog/update_progress_dialog_page.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';

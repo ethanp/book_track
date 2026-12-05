@@ -6,7 +6,7 @@ import 'package:ethan_utils/ethan_utils.dart';
 
 import 'dart:typed_data';
 
-import 'package:book_track/data_model/library_book_format.dart';
+import 'package:books/data_model/library_book_format.dart';
 
 class LibraryBook(
   final String id,

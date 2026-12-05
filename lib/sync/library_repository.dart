@@ -1,9 +1,9 @@
-import 'package:book_track/data_model.dart';
+import 'package:books/data_model.dart';
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:book_track/services/book_universe_service.dart';
-import 'package:book_track/sync/books_repository.dart';
-import 'package:book_track/sync/formats_repository.dart';
-import 'package:book_track/sync/progress_events_repository.dart';
+import 'package:books/services/book_universe_service.dart';
+import 'package:books/sync/books_repository.dart';
+import 'package:books/sync/formats_repository.dart';
+import 'package:books/sync/progress_events_repository.dart';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:powersync/powersync.dart';
 import 'package:uuid/uuid.dart';

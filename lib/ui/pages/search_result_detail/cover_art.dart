@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:ethan_ui/ethan_ui.dart';
-import 'package:book_track/services/book_universe_service.dart';
-import 'package:book_track/ui/common/book_cover.dart';
+import 'package:books/services/book_universe_service.dart';
+import 'package:books/ui/common/book_cover.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:book_track/ui/common/book_cover.dart';
+import 'package:books/ui/common/book_cover.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';

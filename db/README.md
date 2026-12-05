@@ -1,13 +1,13 @@
-# book_track database
+# books database
 
-Source of truth for the book_track Postgres schema and PowerSync sync rules.
+Source of truth for the books Postgres schema and PowerSync sync rules.
 
 | Path | Purpose |
 |---|---|
 | `init.sql` | Full current schema (fresh DB bootstrap) |
 | `migrations/` | Incremental numbered SQL migrations |
 | `powersync.yaml` | PowerSync service config + sync rules |
-| `bootstrap.sql` | Role setup (`book_track` login + replication) |
+| `bootstrap.sql` | Role setup (`books` login + replication) |
 | `infra.yaml` | Compose ports (PowerSync 8087, PostgREST 3010) |
 
 ## Migrations

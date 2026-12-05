@@ -1,4 +1,4 @@
-import 'package:book_track/ui/common/centered_moving_average.dart';
+import 'package:books/ui/common/centered_moving_average.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,6 +1,6 @@
-import 'package:book_track/data_model.dart';
-import 'package:book_track/data_model/library_book_format.dart';
-import 'package:book_track/ui/common/books_progress_chart/books_progress_chart.dart';
+import 'package:books/data_model.dart';
+import 'package:books/data_model/library_book_format.dart';
+import 'package:books/ui/common/books_progress_chart/books_progress_chart.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 

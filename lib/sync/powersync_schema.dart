@@ -1,7 +1,7 @@
 import 'package:powersync/powersync.dart';
 
 /// Mirrors [db/init.sql] Postgres tables. PowerSync adds `id` automatically.
-const Schema bookTrackSchema = Schema([
+const Schema booksSchema = Schema([
   Table('books', [
     Column.text('title'),
     Column.text('author'),

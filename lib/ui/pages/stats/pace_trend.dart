@@ -1,6 +1,6 @@
-import 'package:book_track/ui/common/design.dart';
+import 'package:books/ui/common/design.dart';
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:book_track/ui/pages/stats/smoothed_reading_pace.dart';
+import 'package:books/ui/pages/stats/smoothed_reading_pace.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';

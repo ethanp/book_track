@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:ui';
 
-import 'package:book_track/data_model.dart';
-import 'package:book_track/ui/common/book_cover.dart';
+import 'package:books/data_model.dart';
+import 'package:books/ui/common/book_cover.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;

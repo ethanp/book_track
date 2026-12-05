@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:book_track/ui/common/books_progress_chart/smoothed_book_progress.dart';
+import 'package:books/ui/common/books_progress_chart/smoothed_book_progress.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_test/flutter_test.dart';
 

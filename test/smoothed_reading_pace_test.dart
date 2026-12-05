@@ -1,4 +1,4 @@
-import 'package:book_track/ui/pages/stats/smoothed_reading_pace.dart';
+import 'package:books/ui/pages/stats/smoothed_reading_pace.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 MapEntry<DateTime, double> read(DateTime day, double percent) =>

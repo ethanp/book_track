@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:book_track/data_model.dart';
-import 'package:book_track/riverpods.dart';
-import 'package:book_track/sync/library_providers.dart';
-import 'package:book_track/sync/library_repository.dart';
-import 'package:book_track/ui/pages/my_library/my_library_page.dart';
+import 'package:books/data_model.dart';
+import 'package:books/riverpods.dart';
+import 'package:books/sync/library_providers.dart';
+import 'package:books/sync/library_repository.dart';
+import 'package:books/ui/pages/my_library/my_library_page.dart';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';

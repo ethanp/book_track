@@ -1,10 +1,10 @@
-import 'package:book_track/data_model.dart';
+import 'package:books/data_model.dart';
 import 'package:clock/clock.dart';
-import 'package:book_track/ui/common/book_cover.dart';
-import 'package:book_track/ui/common/books_progress_chart/smoothed_book_progress.dart';
-import 'package:book_track/ui/common/books_progress_chart/timespan.dart';
-import 'package:book_track/ui/common/design.dart';
-import 'package:book_track/ui/pages/library_book/library_book_page.dart';
+import 'package:books/ui/common/book_cover.dart';
+import 'package:books/ui/common/books_progress_chart/smoothed_book_progress.dart';
+import 'package:books/ui/common/books_progress_chart/timespan.dart';
+import 'package:books/ui/common/design.dart';
+import 'package:books/ui/pages/library_book/library_book_page.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';

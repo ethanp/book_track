@@ -1,6 +1,6 @@
-import 'package:book_track/data_model.dart';
-import 'package:book_track/data_model/library_book_format.dart';
-import 'package:book_track/ui/common/design.dart';
+import 'package:books/data_model.dart';
+import 'package:books/data_model/library_book_format.dart';
+import 'package:books/ui/common/design.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

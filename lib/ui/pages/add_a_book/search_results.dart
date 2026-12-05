@@ -1,9 +1,9 @@
 import 'package:ethan_ui/ethan_ui.dart';
-import 'package:book_track/riverpods.dart';
-import 'package:book_track/services/book_universe_service.dart';
-import 'package:book_track/ui/common/book_cover.dart';
-import 'package:book_track/ui/common/design.dart';
-import 'package:book_track/ui/pages/search_result_detail/search_result_detail_page.dart';
+import 'package:books/riverpods.dart';
+import 'package:books/services/book_universe_service.dart';
+import 'package:books/ui/common/book_cover.dart';
+import 'package:books/ui/common/design.dart';
+import 'package:books/ui/pages/search_result_detail/search_result_detail_page.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

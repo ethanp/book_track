@@ -1,8 +1,8 @@
-import 'package:book_track/data_model.dart';
-import 'package:book_track/riverpods.dart';
-import 'package:book_track/services/book_universe_service.dart';
-import 'package:book_track/sync/library_providers.dart';
-import 'package:book_track/ui/common/design.dart';
+import 'package:books/data_model.dart';
+import 'package:books/riverpods.dart';
+import 'package:books/services/book_universe_service.dart';
+import 'package:books/sync/library_providers.dart';
+import 'package:books/ui/common/design.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
