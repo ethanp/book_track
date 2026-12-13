@@ -1,16 +1,14 @@
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:books/data_model/library_book_format.dart';
-import 'package:books/riverpods.dart';
-import 'package:books/sync/library_providers.dart';
+import 'package:books/sync/library_repository.dart';
 import 'package:books/ui/common/length_input.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class const EditFormatLengthDialog({required final LibraryBookFormat format})
     extends StatefulWidget {
   static Future<void> show({
     required BuildContext context,
-    required WidgetRef ref,
+    required Future<LibraryRepository> libraryRepositoryFuture,
     required LibraryBookFormat format,
   }) async {
     final int? length = await showDialog<int>(
@@ -18,9 +16,8 @@ class const EditFormatLengthDialog({required final LibraryBookFormat format})
       builder: (context) => EditFormatLengthDialog(format: format),
     );
     if (length == null) return;
-    final libraryRepository = await ref.read(libraryRepositoryProvider.future);
+    final LibraryRepository libraryRepository = await libraryRepositoryFuture;
     await libraryRepository.formats.updateLength(format.id, length);
-    ref.invalidate(userLibraryProvider);
   }
 
   @override

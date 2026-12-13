@@ -20,7 +20,7 @@ class const BookTile(final LibraryBook book) extends ConsumerWidget {
     return Dismissible(
       key: Key(book.id),
       direction: DismissDirection.startToEnd,
-      confirmDismiss: (direction) => UpdateProgressDialogPage.show(ref, book),
+      confirmDismiss: (direction) => UpdateProgressDialogPage.show(context, book),
       background: _addProgressReveal(),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: ELayout.spaceSm),

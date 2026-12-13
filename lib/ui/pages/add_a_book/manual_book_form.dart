@@ -1,6 +1,5 @@
 import 'package:books/data_model.dart';
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:books/riverpods.dart';
 import 'package:books/sync/library_providers.dart';
 import 'package:books/ui/common/design.dart';
 import 'package:books/ui/common/length_input.dart';
@@ -231,10 +230,7 @@ class _ManualBookFormState() extends ConsumerState<ManualBookForm> {
         format: _selectedFormat,
         length: _lengthController.value!,
       );
-      if (mounted) {
-        ref.invalidate(userLibraryProvider);
-        context.popUntilFirst();
-      }
+      if (mounted) context.popUntilFirst();
     } finally {
       if (mounted) setState(() => _saving = false);
     }

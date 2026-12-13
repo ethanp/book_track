@@ -1,6 +1,5 @@
 import 'package:books/data_model.dart';
 import 'package:books/data_model/library_book_format.dart';
-import 'package:books/riverpods.dart';
 import 'package:books/sync/library_providers.dart';
 import 'package:books/ui/common/confirmation_dialog.dart';
 import 'package:books/ui/common/progress_event_date_caption.dart';
@@ -129,7 +128,11 @@ class const ProgressDayUpdate(
       iconSize: 18,
       color: EColors.accent,
       onPressed: () =>
-          UpdateProgressDialogPage.update(ref, libraryBook, progressEvent),
+          UpdateProgressDialogPage.update(
+            ref.context,
+            libraryBook,
+            progressEvent,
+          ),
       icon: const Icon(Icons.edit),
     );
   }
@@ -152,7 +155,6 @@ class const ProgressDayUpdate(
             libraryRepositoryProvider.future,
           );
           await libraryRepository.progress.delete(progressEvent);
-          ref.invalidate(userLibraryProvider);
         },
       ),
       icon: const Icon(Icons.delete_outline),

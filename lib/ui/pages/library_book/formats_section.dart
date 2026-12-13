@@ -1,8 +1,8 @@
 import 'package:books/data_model.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:books/data_model/library_book_format.dart';
-import 'package:books/riverpods.dart';
 import 'package:books/sync/library_providers.dart';
+import 'package:books/sync/library_repository.dart';
 import 'package:books/ui/common/design.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,19 +29,21 @@ class const FormatsSection(final LibraryBook libraryBook)
   ) async {
     final existingTypes = libraryBook.formats.map((f) => f.format).toSet();
 
+    final Future<LibraryRepository> libraryRepositoryFuture = ref.read(
+      libraryRepositoryProvider.future,
+    );
     final addedFormat = await showDialog<(BookFormat, int)?>(
       context: context,
       builder: (context) => AddFormatSheet(existingTypes: existingTypes),
     );
 
     if (addedFormat == null) return;
-    final libraryRepository = await ref.read(libraryRepositoryProvider.future);
+    final LibraryRepository libraryRepository = await libraryRepositoryFuture;
     await libraryRepository.formats.addFormat(
       libraryBookId: libraryBook.id,
       format: addedFormat.$1,
       length: addedFormat.$2,
     );
-    ref.invalidate(userLibraryProvider);
   }
 
   void _editFormatLength(
@@ -49,7 +51,11 @@ class const FormatsSection(final LibraryBook libraryBook)
     WidgetRef ref,
     LibraryBookFormat format,
   ) {
-    EditFormatLengthDialog.show(context: context, ref: ref, format: format);
+    EditFormatLengthDialog.show(
+      context: context,
+      libraryRepositoryFuture: ref.read(libraryRepositoryProvider.future),
+      format: format,
+    );
   }
 
   Widget _formatsColumn(
@@ -106,6 +112,9 @@ class const FormatsSection(final LibraryBook libraryBook)
       );
       if (otherFormats.isEmpty) return; // Can't delete last format
 
+      final Future<LibraryRepository> libraryRepositoryFuture = ref.read(
+        libraryRepositoryProvider.future,
+      );
       final targetFormat = await showDialog<LibraryBookFormat?>(
         context: context,
         builder: (context) =>
@@ -113,18 +122,19 @@ class const FormatsSection(final LibraryBook libraryBook)
       );
 
       if (targetFormat != null) {
-        final libraryRepository = await ref.read(
-          libraryRepositoryProvider.future,
-        );
+        final LibraryRepository libraryRepository =
+            await libraryRepositoryFuture;
         await libraryRepository.formats.reassignEvents(
           format.id,
           targetFormat.id,
         );
         await libraryRepository.formats.deleteFormat(format.id);
-        ref.invalidate(userLibraryProvider);
       }
     } else {
       // No events, just confirm deletion
+      final Future<LibraryRepository> libraryRepositoryFuture = ref.read(
+        libraryRepositoryProvider.future,
+      );
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
@@ -144,11 +154,9 @@ class const FormatsSection(final LibraryBook libraryBook)
       );
 
       if (confirmed == true) {
-        final libraryRepository = await ref.read(
-          libraryRepositoryProvider.future,
-        );
+        final LibraryRepository libraryRepository =
+            await libraryRepositoryFuture;
         await libraryRepository.formats.deleteFormat(format.id);
-        ref.invalidate(userLibraryProvider);
       }
     }
   }

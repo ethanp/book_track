@@ -1,5 +1,6 @@
 import 'package:books/data_model.dart';
 import 'package:books/data_model/library_book_format.dart';
+import 'package:books/sync/library_providers.dart';
 import 'package:books/ui/common/design.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,7 +37,7 @@ class const SingleFormatLine({
           tooltip: 'Edit length',
           onPressed: () => EditFormatLengthDialog.show(
             context: context,
-            ref: ref,
+            libraryRepositoryFuture: ref.read(libraryRepositoryProvider.future),
             format: format,
           ),
           icon: const Icon(Icons.edit_outlined, size: 18),

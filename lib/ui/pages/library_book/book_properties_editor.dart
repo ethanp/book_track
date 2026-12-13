@@ -64,7 +64,6 @@ class _PropertiesCardState() extends State<_PropertiesCard> {
     _log.log('updating author to $author');
     final libraryRepository = await ref.read(libraryRepositoryProvider.future);
     await libraryRepository.books.updateAuthor(widget.libraryBook.book, author);
-    ref.invalidate(userLibraryProvider);
   }
 
   Future<void> _replaceCover(WidgetRef ref, Uint8List? coverArt) async {
@@ -75,7 +74,6 @@ class _PropertiesCardState() extends State<_PropertiesCard> {
       widget.libraryBook.book,
       coverArt,
     );
-    ref.invalidate(userLibraryProvider);
   }
 
   @override

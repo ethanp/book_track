@@ -50,7 +50,7 @@ class const BookDetailButtons(final LibraryBook book) extends ConsumerWidget {
       subtitle: 'Where you are',
       icon: Icons.format_list_bulleted,
       accent: EColors.accent,
-      onActivated: () => UpdateProgressDialogPage.show(ref, book),
+      onActivated: () => UpdateProgressDialogPage.show(ref.context, book),
     );
   }
 
@@ -73,7 +73,6 @@ class const BookDetailButtons(final LibraryBook book) extends ConsumerWidget {
             format: ProgressEventFormat.percent,
           );
         }
-        ref.invalidate(userLibraryProvider);
       },
     );
   }
@@ -134,7 +133,6 @@ class const BookDetailButtons(final LibraryBook book) extends ConsumerWidget {
           book,
           abandoned: !book.isAbandoned,
         );
-        ref.invalidate(userLibraryProvider);
       },
     );
   }
@@ -170,7 +168,6 @@ class const BookDetailButtons(final LibraryBook book) extends ConsumerWidget {
     onConfirm: () async {
       await onConfirm(book);
       if (!ref.context.mounted) return;
-      ref.invalidate(userLibraryProvider);
       if (!popDetailPage) return;
       ref.context.pop();
     },

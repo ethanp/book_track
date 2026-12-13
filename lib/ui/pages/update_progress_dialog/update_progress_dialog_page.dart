@@ -1,7 +1,6 @@
 import 'package:books/data_model.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:books/data_model/library_book_format.dart';
-import 'package:books/riverpods.dart';
 import 'package:books/sync/library_providers.dart';
 import 'package:books/ui/common/length_input.dart';
 import 'package:books/ui/common/progress_event_date_caption.dart';
@@ -42,28 +41,26 @@ class const UpdateProgressDialogPage({
   @override
   ConsumerState createState() => _UpdateProgressDialogState();
 
-  static Future<bool> show(WidgetRef ref, LibraryBook book) async {
-    final bool? updateConfirmed = await showDialog<bool>(
-      context: ref.context,
+  static Future<bool> show(BuildContext context, LibraryBook book) async {
+    await showDialog<void>(
+      context: context,
       builder: (context) => UpdateProgressDialogPage(book: book),
     );
-    if (updateConfirmed == true) ref.invalidate(userLibraryProvider);
     return false; // <- This means *don't* remove the book from the ListView.
   }
 
   static Future<void> update(
-    WidgetRef ref,
+    BuildContext context,
     LibraryBook libraryBook,
     ProgressEvent progressEvent,
   ) async {
-    final bool? updateConfirmed = await showDialog<bool>(
-      context: ref.context,
+    await showDialog<void>(
+      context: context,
       builder: (context) => UpdateProgressDialogPage(
         book: libraryBook,
         eventToUpdate: progressEvent,
       ),
     );
-    if (updateConfirmed == true) ref.invalidate(userLibraryProvider);
   }
 }
 
@@ -277,7 +274,6 @@ class _UpdateProgressDialogState()
     _submit,
   );
 
-  /// Pop [true] iff UI needs to reload to see updated data.
   Future<void> _submit() async {
     // Ensure format is set - fallback to first format if somehow null
     if (_selectedFormat == null) {

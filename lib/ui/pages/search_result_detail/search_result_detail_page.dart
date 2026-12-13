@@ -1,5 +1,4 @@
 import 'package:books/data_model.dart';
-import 'package:books/riverpods.dart';
 import 'package:books/services/book_universe_service.dart';
 import 'package:books/sync/library_providers.dart';
 import 'package:books/ui/common/design.dart';
@@ -100,7 +99,6 @@ class _SearchResultDetailPage() extends ConsumerState<SearchResultDetailPage> {
         setState(() => _saving = false);
         context.popUntilFirst();
       }
-      ref.invalidate(userLibraryProvider);
     }
   }
 
