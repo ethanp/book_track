@@ -20,7 +20,7 @@ final _screenshotToday = DateTime(2026, 10, 31);
 
 void main() {
   setUpAll(() async {
-    await ETheme.loadFontsForWidgetTests();
+    await ETheme.loadAssetsForWidgetTests();
     _OverviewJackets.load();
   });
 

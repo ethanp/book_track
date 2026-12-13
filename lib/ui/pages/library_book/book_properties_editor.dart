@@ -153,7 +153,10 @@ class _PropertiesCardState() extends State<_PropertiesCard> {
     if (!_editing) {
       return IconButton(
         tooltip: 'Edit author',
-        onPressed: () => setState(() => _editing = true),
+        onPressed: () => setState(() {
+          _author.text = widget.libraryBook.book.author ?? '';
+          _editing = true;
+        }),
         icon: const Icon(Icons.edit_outlined, size: 18),
       );
     }
