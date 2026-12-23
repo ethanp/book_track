@@ -65,7 +65,7 @@ class const DayProgressEntry({
                       status,
                       style: EText.body.tiny.copyWith(
                         color: abandoned ? EColors.warning : EColors.accent,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: EText.emphasisWeight,
                       ),
                     ),
                 ],

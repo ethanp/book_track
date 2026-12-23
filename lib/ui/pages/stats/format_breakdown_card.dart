@@ -145,7 +145,7 @@ class const FormatBreakdownCard({
           ELayout.hSpace.sm,
           Text(
             '${format.label} (${share.round()}%)',
-            style: AppTextStyles.caption,
+            style: AppTextStyles.caption.inChartFont,
           ),
         ],
       ),

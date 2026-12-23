@@ -66,8 +66,8 @@ class const LibraryBookPage(final String bookId) extends ConsumerWidget {
       ),
       body: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          padding: EdgeInsets.zero.plusBottomInset(context),
+        child: EPageScrollView(
+          padding: EdgeInsets.zero,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

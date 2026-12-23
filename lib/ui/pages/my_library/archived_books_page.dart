@@ -35,8 +35,7 @@ class const ArchivedBooksPage() extends ConsumerWidget {
         child: Text('No archived books.', style: AppTextStyles.body),
       );
     }
-    return ListView.builder(
-      padding: ELayout.pagePadding.plusBottomInset(context),
+    return EPageList.builder(
       itemCount: archivedBooks.length,
       itemBuilder: (context, index) => ArchivedBookRow(archivedBooks[index]),
     );

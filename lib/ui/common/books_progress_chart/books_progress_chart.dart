@@ -526,7 +526,7 @@ class _BooksProgressChartState() extends State<BooksProgressChart> {
                   ),
                 ),
                 const SizedBox(width: 4),
-                Text(format.label, style: EText.body.tiny),
+                Text(format.label, style: EText.body.tiny.inChartFont),
               ],
             ),
           ),

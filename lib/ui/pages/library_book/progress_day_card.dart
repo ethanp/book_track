@@ -46,7 +46,7 @@ class const ProgressDayCard(
         children: [
           Expanded(
             child: Text(
-              progressEventDay.day.todayYesterdayOrDate,
+              progressEventDay.day.relativeDayOrDate,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.caption,

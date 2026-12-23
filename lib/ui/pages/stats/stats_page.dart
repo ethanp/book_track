@@ -75,13 +75,13 @@ class _StatsCardsListState() extends ConsumerState<_StatsCardsList> {
       _commitFilters(library);
       _seeded = true;
     }
-    return ListView.separated(
+    return EPageList.separated(
       key: const PageStorageKey('stats_scroll'),
       scrollCacheExtent: const ScrollCacheExtent.pixels(0),
       padding: const EdgeInsets.symmetric(
         horizontal: ELayout.spaceMd,
         vertical: ELayout.spaceSm,
-      ).plusBottomInset(context),
+      ),
       itemCount: 7,
       itemBuilder: (context, index) => _statsCard(index),
       separatorBuilder: (_, _) => ELayout.vSpace.lg,

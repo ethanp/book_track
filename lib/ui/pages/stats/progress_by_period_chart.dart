@@ -166,7 +166,7 @@ class _ProgressByPeriodChartState() extends State<ProgressByPeriodChart> {
           final progress = match.isEmpty ? 0.0 : match.first.progress;
           return '${line.name} ${progress.round()}%';
         }).join(' · ')}',
-        style: AppTextStyles.caption,
+        style: AppTextStyles.caption.inChartFont,
       ),
     );
   }
@@ -213,7 +213,7 @@ class _ProgressByPeriodChartState() extends State<ProgressByPeriodChart> {
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          Text(label, style: EText.body.tiny.tertiary),
+          Text(label, style: EText.body.tiny.tertiary.inChartFont),
         ],
       ),
     );

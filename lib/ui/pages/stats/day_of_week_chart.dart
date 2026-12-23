@@ -7,7 +7,6 @@ class const DayOfWeekChart({required final Map<int, double> activityByDay})
   static const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   static const double barWidth = 30.0;
   static const double maxBarHeight = 120.0;
-  static const double labelBlockHeight = 42.0;
 
   @override
   Widget build(BuildContext context) {
@@ -15,17 +14,15 @@ class const DayOfWeekChart({required final Map<int, double> activityByDay})
         ? 1.0
         : activityByDay.values.max;
 
-    return SizedBox(
-      height: maxBarHeight + labelBlockHeight,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: List.generate(7, (index) {
-          final weekday = index + 1;
-          final dayValue = activityByDay[weekday] ?? 0;
-          return _dayBar(dayNames[index], dayValue, maxValue);
-        }),
-      ),
+    return Row(
+      // Top-aligned: the bar areas are equally tall, so the baselines line up
+      // even when one column's labels are scaled smaller than its neighbor's.
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: List.generate(7, (index) {
+        final weekday = index + 1;
+        final dayValue = activityByDay[weekday] ?? 0;
+        return Expanded(child: _dayBar(dayNames[index], dayValue, maxValue));
+      }),
     );
   }
 
@@ -36,29 +33,47 @@ class const DayOfWeekChart({required final Map<int, double> activityByDay})
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        // Every column reserves the full bar area, so the chart keeps one
+        // height for any data and the labels take whatever their text needs.
         Container(
-          width: barWidth,
-          height: barHeight > 0 ? barHeight : 0,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.bottomCenter,
-              end: Alignment.topCenter,
-              colors: [
-                EColors.success.withValues(alpha: 0.4),
-                EColors.success.withValues(alpha: 0.8),
-              ],
-            ),
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(4),
-              bottom: Radius.circular(4),
+          height: maxBarHeight,
+          alignment: Alignment.bottomCenter,
+          child: Container(
+            width: barWidth,
+            height: barHeight > 0 ? barHeight : 0,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+                colors: [
+                  EColors.success.withValues(alpha: 0.4),
+                  EColors.success.withValues(alpha: 0.8),
+                ],
+              ),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(4),
+                bottom: Radius.circular(4),
+              ),
             ),
           ),
         ),
         ELayout.vSpace.xs,
-        Text(day, style: EText.body.tiny.tertiary),
+        _fittedToColumn(Text(day, style: EText.body.tiny.tertiary.inChartFont)),
         const SizedBox(height: 2),
-        Text('${dayValue.round()}%', style: EText.body.tiny.tertiary.semibold),
+        _fittedToColumn(
+          Text(
+            '${dayValue.round()}%',
+            style: EText.body.tiny.tertiary.semibold.inChartFont,
+          ),
+        ),
       ],
+    );
+  }
+
+  Widget _fittedToColumn(Widget label) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: FittedBox(fit: BoxFit.scaleDown, child: label),
     );
   }
 }

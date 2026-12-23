@@ -62,7 +62,7 @@ class _PaceTrendState() extends State<PaceTrend> {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             child: Text(
               '$dateStr · ${hovered.value.keepingTenthsBelowTen}/day',
-              style: AppTextStyles.caption,
+              style: AppTextStyles.caption.inChartFont,
             ),
           ),
         ),
