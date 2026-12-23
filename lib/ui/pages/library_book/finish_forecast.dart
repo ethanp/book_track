@@ -1,9 +1,7 @@
 import 'package:books/data_model.dart';
 import 'package:books/ui/library_book_presentation.dart';
-import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where the book is heading: the finish date first, then why it is that date.
@@ -54,7 +52,9 @@ class const FinishForecast(final LibraryBook book) extends StatelessWidget {
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,
       child: Text(
-        date == null ? 'Not enough logged yet' : _fullDate(date),
+        date == null
+            ? 'Not enough logged yet'
+            : date.fullDateOmittingCurrentYear,
         style: date == null ? EText.headline.medium : EText.headline.large,
       ),
     );
@@ -75,7 +75,7 @@ class const FinishForecast(final LibraryBook book) extends StatelessWidget {
     final DateTime? forecastThen = book.finishForecastWhenLastRead;
     if (forecastThen == null) return 'Last read ${book.lastReadCaption}';
     const noBreakSpace = '\u00A0';
-    return 'Was ${_fullDate(forecastThen)} when you last read, '
+    return 'Was ${forecastThen.fullDateOmittingCurrentYear} when you last read, '
         '${book.lastReadCaption.replaceAll(' ', noBreakSpace)}';
   }
 
@@ -86,10 +86,5 @@ class const FinishForecast(final LibraryBook book) extends StatelessWidget {
       trailingLabel: book.currentBookProgressString,
       tone: EStatusTone.success,
     );
-  }
-
-  static String _fullDate(DateTime date) {
-    final bool isThisYear = date.year == clock.now().year;
-    return DateFormat(isThisYear ? 'MMMM d' : 'MMMM d, y').format(date);
   }
 }

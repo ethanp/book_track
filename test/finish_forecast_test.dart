@@ -6,11 +6,14 @@ import 'package:books/ui/pages/library_book/library_book_page.dart';
 import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_ui/testing.dart';
+import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+// The app's date captions read the real clock's year, not this one, so tests
+// expect captions through the same getters instead of spelling out the year.
 final _today = DateTime(2026, 10, 31);
 
 void main() {
@@ -66,9 +69,14 @@ void main() {
         _audiobook([(DateTime(2026, 9, 1), 30), (DateTime(2026, 9, 10), 180)]),
       );
 
-      expect(find.text('February 10, 2027'), findsOneWidget);
       expect(
-        find.textContaining('Was September 25 when you last read'),
+        find.text(DateTime(2027, 2, 10).fullDateOmittingCurrentYear),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          'Was ${DateTime(2026, 9, 25).fullDateOmittingCurrentYear} when you last read',
+        ),
         findsOneWidget,
       );
       expect(find.text('Log progress'), findsOneWidget);
@@ -99,7 +107,10 @@ void main() {
       );
 
       expect(find.text('You abandoned it'), findsOneWidget);
-      expect(find.text('March 20'), findsOneWidget);
+      expect(
+        find.text(DateTime(2026, 3, 20).fullDateOmittingCurrentYear),
+        findsOneWidget,
+      );
       expect(find.text('Resume reading'), findsOneWidget);
       expect(find.text('Log progress'), findsNothing);
     });
@@ -111,7 +122,10 @@ void main() {
       );
 
       expect(find.text('You finished'), findsOneWidget);
-      expect(find.text('May 2'), findsWidgets);
+      expect(
+        find.text(DateTime(2026, 5, 2).fullDateOmittingCurrentYear),
+        findsWidgets,
+      );
     });
   });
 }

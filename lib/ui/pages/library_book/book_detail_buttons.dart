@@ -57,7 +57,9 @@ class const BookDetailButtons(final LibraryBook book) extends ConsumerWidget {
       final LibraryBookFormat? format =
           book.lastUsedFormat ?? book.primaryFormat;
       if (format == null) return;
-      final LibraryRepository library = await _library(ref);
+      final LibraryRepository library = await ref.read(
+        libraryRepositoryProvider.future,
+      );
       await library.progress.addProgressEvent(
         libraryBookId: book.id,
         formatId: format.id,
@@ -69,7 +71,9 @@ class const BookDetailButtons(final LibraryBook book) extends ConsumerWidget {
 
   Widget _abandon(WidgetRef ref) {
     return _secondary('Abandon', () async {
-      final LibraryRepository library = await _library(ref);
+      final LibraryRepository library = await ref.read(
+        libraryRepositoryProvider.future,
+      );
       await library.setAbandoned(book, abandoned: true);
     });
   }
@@ -77,7 +81,9 @@ class const BookDetailButtons(final LibraryBook book) extends ConsumerWidget {
   Widget _resume(WidgetRef ref) {
     return FilledButton(
       onPressed: () async {
-        final LibraryRepository library = await _library(ref);
+        final LibraryRepository library = await ref.read(
+          libraryRepositoryProvider.future,
+        );
         await library.setAbandoned(book, abandoned: false);
       },
       child: const Text('Resume reading'),
@@ -96,7 +102,9 @@ class const BookDetailButtons(final LibraryBook book) extends ConsumerWidget {
             '"${book.book.title}" from your library?',
         actionName: actionName,
         onConfirm: () async {
-          final LibraryRepository library = await _library(ref);
+          final LibraryRepository library = await ref.read(
+            libraryRepositoryProvider.future,
+          );
           await library.archive(book);
           if (context.mounted) context.pop();
         },
@@ -110,7 +118,4 @@ class const BookDetailButtons(final LibraryBook book) extends ConsumerWidget {
       child: FittedBox(fit: BoxFit.scaleDown, child: Text(title)),
     );
   }
-
-  Future<LibraryRepository> _library(WidgetRef ref) =>
-      ref.read(libraryRepositoryProvider.future);
 }
