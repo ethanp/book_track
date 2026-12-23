@@ -323,6 +323,40 @@ class LibraryBook(
   /// marker's time; in-progress books end now, as if the latest progress were
   /// logged now. The ETA continues from now at that pace.
   AverageReadingPace? get averageReadingPace {
+    if (progressHistory.isEmpty) return null;
+    return _paceAsOf(isReading ? clock.now() : progressHistory.last.end);
+  }
+
+  /// The finish date forecast at the moment of the latest log, before any days
+  /// without reading pushed it back.
+  ///
+  /// Null when every log is within one day: a single sitting is too short to
+  /// say when the book would have finished.
+  DateTime? get finishForecastWhenLastRead {
+    if (progressHistory.isEmpty) return null;
+    final DateTime lastReadAt = progressHistory.last.end;
+    if (lastReadAt.difference(progressHistory.first.end) <
+        const Duration(days: 1)) {
+      return null;
+    }
+    return _paceAsOf(lastReadAt)?.eta;
+  }
+
+  /// A book in progress has gone quiet after this many days without a log.
+  static const quietAfterDays = 14;
+
+  int? get daysSinceLastRead {
+    final DateTime? lastReadAt = lastLoggedProgressAt;
+    final DateTime now = clock.now();
+    if (lastReadAt == null) return null;
+    if (lastReadAt.isAfter(now)) return 0;
+    return now.calendarDayDiff(lastReadAt);
+  }
+
+  bool get hasGoneQuiet =>
+      isReading && (daysSinceLastRead ?? 0) >= quietAfterDays;
+
+  AverageReadingPace? _paceAsOf(DateTime paceEnd) {
     if (progressHistory.length < 2) return null;
 
     final ProgressEvent firstEvent = progressHistory.first;
@@ -340,8 +374,6 @@ class LibraryBook(
     final double amount = format.percentToProgress(percentGained).toDouble();
     if (amount <= 0) return null;
 
-    final DateTime now = clock.now();
-    final DateTime paceEnd = isReading ? now : lastEvent.end;
     final Duration elapsed = paceEnd.difference(firstEvent.end);
     if (elapsed <= Duration.zero) return null;
     final double unitsPerDay =
@@ -355,7 +387,7 @@ class LibraryBook(
             .percentToProgress(remainingPercent)
             .toDouble();
         final double daysRemaining = remainingUnits / unitsPerDay;
-        eta = now.add(
+        eta = paceEnd.add(
           Duration(
             microseconds: (daysRemaining * Duration.microsecondsPerDay).round(),
           ),
@@ -369,8 +401,6 @@ class LibraryBook(
       eta: eta,
     );
   }
-
-  String? get averagePaceDisplay => averageReadingPace?.display;
 }
 
 class const ProgressEventDay({
@@ -418,11 +448,6 @@ class const AverageReadingPace({
     final DateTime? finishDate = eta;
     if (finishDate == null) return null;
     return 'ETA ${finishDate.monthDayCaption}';
-  }
-
-  String get display {
-    final String? etaText = etaCaption;
-    return etaText == null ? paceLabel : '$paceLabel · $etaText';
   }
 }
 

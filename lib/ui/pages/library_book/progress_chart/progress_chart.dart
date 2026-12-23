@@ -43,7 +43,7 @@ class const ProgressChart(final LibraryBook initialBook)
       margin: const EdgeInsets.only(
         left: ELayout.spaceLg,
         right: ELayout.spaceLg,
-        top: ELayout.spaceXl,
+        top: ELayout.spaceLg,
       ),
       decoration: BoxDecoration(
         color: EColors.surface,
@@ -57,7 +57,6 @@ class const ProgressChart(final LibraryBook initialBook)
         ),
         child: Column(
           children: [
-            _header(latestBook),
             !latestBook.hasProgress
                 ? Text(
                     'No progress logged yet',
@@ -69,31 +68,6 @@ class const ProgressChart(final LibraryBook initialBook)
                   ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _header(LibraryBook latestBook) {
-    final String? paceDisplay = latestBook.averagePaceDisplay;
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: ELayout.spaceSm,
-        vertical: ELayout.spaceXs,
-      ),
-      child: Row(
-        children: [
-          Text('Progress', style: EText.sectionTitle),
-          if (paceDisplay != null) ...[
-            const Spacer(),
-            Text(
-              paceDisplay,
-              style: AppTextStyles.caption.copyWith(
-                fontWeight: FontWeight.w600,
-                color: EColors.success,
-              ),
-            ),
-          ],
-        ],
       ),
     );
   }

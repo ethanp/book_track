@@ -1,6 +1,7 @@
 import 'package:books/data_model.dart';
-import 'package:books/riverpods.dart';
+import 'package:books/data_model/library_book_format.dart';
 import 'package:books/sync/library_providers.dart';
+import 'package:books/sync/library_repository.dart';
 import 'package:books/ui/common/confirmation_dialog.dart';
 import 'package:books/ui/pages/update_progress_dialog/update_progress_dialog_page.dart';
 import 'package:ethan_ui/ethan_ui.dart';
@@ -8,168 +9,108 @@ import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// What to do about where the book is heading.
 class const BookDetailButtons(final LibraryBook book) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(userLibraryProvider);
-
-    final actions = (book.isFinished || book.isAbandoned)
-        ? [_archive(ref), _remove(ref)]
-        : [_logProgress(ref), _complete(ref), _abandon(ref), _remove(ref)];
-
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceLg),
+      padding: const EdgeInsets.fromLTRB(
+        ELayout.spaceLg,
+        ELayout.spaceLg,
+        ELayout.spaceLg,
+        0,
+      ),
       child: Column(
-        children: [
-          for (
-            var actionIndex = 0;
-            actionIndex < actions.length;
-            actionIndex += 2
-          ) ...[
-            if (actionIndex > 0) ELayout.vSpace.sm,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: switch (book.readingStatus) {
+          ReadingStatus.reading => [
+            _logProgress(context),
+            ELayout.vSpace.sm,
             Row(
               children: [
-                Expanded(child: actions[actionIndex]),
+                Expanded(child: _finish(ref)),
                 ELayout.hSpace.sm,
-                Expanded(
-                  child: actionIndex + 1 < actions.length
-                      ? actions[actionIndex + 1]
-                      : const SizedBox.shrink(),
-                ),
+                Expanded(child: _abandon(ref)),
               ],
             ),
           ],
-        ],
-      ),
-    );
-  }
-
-  Widget _logProgress(WidgetRef ref) {
-    return _action(
-      title: 'Log progress',
-      subtitle: 'Where you are',
-      icon: Icons.format_list_bulleted,
-      accent: EColors.accent,
-      onActivated: () => UpdateProgressDialogPage.show(ref.context, book),
-    );
-  }
-
-  Widget _complete(WidgetRef ref) {
-    return _action(
-      title: 'Complete',
-      subtitle: 'Finish the book',
-      icon: Icons.check_box_outlined,
-      accent: EColors.success,
-      onActivated: () async {
-        final format = book.lastUsedFormat ?? book.primaryFormat;
-        if (format != null) {
-          final libraryRepository = await ref.read(
-            libraryRepositoryProvider.future,
-          );
-          await libraryRepository.progress.addProgressEvent(
-            libraryBookId: book.id,
-            formatId: format.id,
-            newValue: 100,
-            format: ProgressEventFormat.percent,
-          );
-        }
-      },
-    );
-  }
-
-  Widget _remove(WidgetRef ref) {
-    return _action(
-      title: 'Remove',
-      subtitle: 'Delete the book',
-      icon: Icons.delete,
-      accent: EColors.danger,
-      onActivated: () => _showBookActionDialog(
-        ref: ref,
-        actionName: 'remove',
-        popDetailPage: false,
-        onConfirm: (libraryBook) async {
-          final libraryRepository = await ref.read(
-            libraryRepositoryProvider.future,
-          );
-          await libraryRepository.remove(libraryBook);
+          ReadingStatus.abandoned => [
+            _resume(ref),
+            ELayout.vSpace.sm,
+            _archive(context, ref),
+          ],
+          ReadingStatus.finished => [_archive(context, ref)],
         },
       ),
     );
   }
 
-  Widget _archive(WidgetRef ref) {
-    final actionName = book.archived ? 'unarchive' : 'archive';
-    return _action(
-      title: actionName,
-      subtitle: book.archived ? 'Show on home' : 'Hide from home',
-      icon: Icons.archive,
-      accent: EColors.accent,
-      onActivated: () => _showBookActionDialog(
-        ref: ref,
-        actionName: actionName,
-        onConfirm: (libraryBook) async {
-          final libraryRepository = await ref.read(
-            libraryRepositoryProvider.future,
-          );
-          await libraryRepository.archive(libraryBook);
-        },
-      ),
+  Widget _logProgress(BuildContext context) {
+    return FilledButton(
+      onPressed: () => UpdateProgressDialogPage.show(context, book),
+      child: const Text('Log progress'),
     );
+  }
+
+  Widget _finish(WidgetRef ref) {
+    return _secondary('Finished it', () async {
+      final LibraryBookFormat? format =
+          book.lastUsedFormat ?? book.primaryFormat;
+      if (format == null) return;
+      final LibraryRepository library = await _library(ref);
+      await library.progress.addProgressEvent(
+        libraryBookId: book.id,
+        formatId: format.id,
+        newValue: 100,
+        format: ProgressEventFormat.percent,
+      );
+    });
   }
 
   Widget _abandon(WidgetRef ref) {
-    return _action(
-      title: book.isAbandoned ? 'Resume' : 'Abandon',
-      subtitle: book.isAbandoned ? 'Keep reading' : 'Stop reading',
-      icon: book.isAbandoned
-          ? Icons.play_circle_outline
-          : Icons.remove_circle_outline,
-      accent: book.isAbandoned ? EColors.success : EColors.warning,
-      onActivated: () async {
-        final libraryRepository = await ref.read(
-          libraryRepositoryProvider.future,
-        );
-        await libraryRepository.setAbandoned(
-          book,
-          abandoned: !book.isAbandoned,
-        );
+    return _secondary('Abandon', () async {
+      final LibraryRepository library = await _library(ref);
+      await library.setAbandoned(book, abandoned: true);
+    });
+  }
+
+  Widget _resume(WidgetRef ref) {
+    return FilledButton(
+      onPressed: () async {
+        final LibraryRepository library = await _library(ref);
+        await library.setAbandoned(book, abandoned: false);
       },
+      child: const Text('Resume reading'),
     );
   }
 
-  Widget _action({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required Color accent,
-    required VoidCallback onActivated,
-  }) {
-    return ETintedAction.compact(
-      accent: accent,
-      icon: icon,
-      title: title,
-      subtitle: subtitle,
-      onActivated: onActivated,
+  Widget _archive(BuildContext context, WidgetRef ref) {
+    final String actionName = book.archived ? 'unarchive' : 'archive';
+    return _secondary(
+      actionName.capitalize,
+      () => ConfirmationDialog.show(
+        context: context,
+        title: '${actionName.capitalize} Book',
+        text:
+            'Are you sure you want to $actionName '
+            '"${book.book.title}" from your library?',
+        actionName: actionName,
+        onConfirm: () async {
+          final LibraryRepository library = await _library(ref);
+          await library.archive(book);
+          if (context.mounted) context.pop();
+        },
+      ),
     );
   }
 
-  void _showBookActionDialog({
-    required WidgetRef ref,
-    required String actionName,
-    required Future<void> Function(LibraryBook) onConfirm,
-    bool popDetailPage = true,
-  }) => ConfirmationDialog.show(
-    context: ref.context,
-    text:
-        'Are you sure you want to $actionName '
-        '"${book.book.title}" from your library?',
-    title: '${actionName.capitalize} Book',
-    actionName: actionName,
-    onConfirm: () async {
-      await onConfirm(book);
-      if (!ref.context.mounted) return;
-      if (!popDetailPage) return;
-      ref.context.pop();
-    },
-  );
+  Widget _secondary(String title, VoidCallback onActivated) {
+    return OutlinedButton(
+      onPressed: onActivated,
+      child: FittedBox(fit: BoxFit.scaleDown, child: Text(title)),
+    );
+  }
+
+  Future<LibraryRepository> _library(WidgetRef ref) =>
+      ref.read(libraryRepositoryProvider.future);
 }

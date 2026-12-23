@@ -1,15 +1,15 @@
 import 'package:books/data_model.dart';
 import 'package:books/riverpods.dart';
 import 'package:books/ui/common/design.dart';
-import 'package:books/ui/pages/my_library/reading_progress_indicator.dart';
+import 'package:books/ui/common/book_cover.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'book_detail_buttons.dart';
-import 'book_properties_editor.dart';
+import 'book_details_disclosure.dart';
 import 'event_timeline.dart';
-import 'formats_section.dart';
+import 'finish_forecast.dart';
 import 'progress_chart/progress_chart.dart';
 
 class const LibraryBookPage(final String bookId) extends ConsumerWidget {
@@ -61,9 +61,8 @@ class const LibraryBookPage(final String bookId) extends ConsumerWidget {
       contentMaxWidth: double.infinity,
       appBar: EAppHeader(
         title: book.book.title,
-        subtitle: book.isAbandoned ? 'abandoned' : null,
-        subtitleColor: EColors.danger,
-        actions: [ReadingProgressIndicator(book)],
+        subtitle: book.book.author,
+        actions: [_coverThumbnail(book)],
       ),
       body: SafeArea(
         bottom: false,
@@ -72,15 +71,25 @@ class const LibraryBookPage(final String bookId) extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              BookPropertiesEditor(book),
-              FormatsSection(book),
-              BookDetailButtons(book),
+              FinishForecast(book),
               ProgressChart(book),
+              BookDetailButtons(book),
+              BookDetailsDisclosure(book),
               EventTimeline(book),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _coverThumbnail(LibraryBook book) {
+    const height = 48.0;
+    return BookCover(
+      width: height * BookCover.aspectRatioOf(book.book.coverArt),
+      height: height,
+      bytes: book.book.coverArt,
+      borderRadius: 4,
     );
   }
 }

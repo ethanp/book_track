@@ -19,4 +19,13 @@ extension LibraryBookPresentation on LibraryBook {
     ReadingStatus.abandoned => 'abandoned $progressPercentage%',
     ReadingStatus.reading => 'reading $progressPercentage%',
   };
+
+  /// How long ago the latest log was: `today`, `5 days ago`, `7 weeks ago`.
+  String get lastReadCaption => switch (daysSinceLastRead) {
+    null => 'never',
+    0 => 'today',
+    1 => 'yesterday',
+    final int days when days < LibraryBook.quietAfterDays => '$days days ago',
+    final int days => '${days ~/ 7} weeks ago',
+  };
 }

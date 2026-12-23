@@ -22,7 +22,7 @@ class const SummaryStatsCard({
         children: [
           _title(),
           _statusRow(stats),
-          _totalsAndStreakRow(stats),
+          _totalsRow(stats),
           ELayout.vSpace.lg,
         ],
       ),
@@ -61,7 +61,7 @@ class const SummaryStatsCard({
     );
   }
 
-  Widget _totalsAndStreakRow(SummaryStats stats) {
+  Widget _totalsRow(SummaryStats stats) {
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: ELayout.spaceLg,
@@ -73,37 +73,8 @@ class const SummaryStatsCard({
             child: _statTile(stats.totalPages.asCompactCount, 'pages read'),
           ),
           Expanded(child: _statTile('${stats.totalHours}h', 'listened')),
-          Expanded(
-            child: _streakTile('Current Streak', stats.currentStreak, null),
-          ),
-          Expanded(
-            child: _streakTile(
-              'Longest Streak',
-              stats.longestStreak,
-              stats.longestStreakDateRange,
-            ),
-          ),
         ],
       ),
-    );
-  }
-
-  Widget _streakTile(String label, int days, String? dateRange) {
-    return Column(
-      children: [
-        Text(
-          '$days days',
-          textAlign: TextAlign.center,
-          style: EText.body.large.bold,
-        ),
-        Text(label, textAlign: TextAlign.center, style: AppTextStyles.caption),
-        if (dateRange != null && dateRange.isNotEmpty)
-          Text(
-            dateRange,
-            textAlign: TextAlign.center,
-            style: EText.body.tiny.tertiary,
-          ),
-      ],
     );
   }
 

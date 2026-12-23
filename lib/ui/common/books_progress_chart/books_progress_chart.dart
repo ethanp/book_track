@@ -1,6 +1,7 @@
 import 'package:books/data_model.dart';
 import 'package:clock/clock.dart';
 import 'package:books/ui/common/book_cover.dart';
+import 'package:books/ui/common/books_progress_chart/forecast_annotation.dart';
 import 'package:books/ui/common/books_progress_chart/smoothed_book_progress.dart';
 import 'package:books/ui/common/books_progress_chart/timespan.dart';
 import 'package:books/ui/common/design.dart';
@@ -50,10 +51,18 @@ class _SelectedReadingEvent({
 class _BookProgressLine({
   required final EChartSeries<ReadingChartPoint> trajectory,
   final EChartSeries<ReadingChartPoint>? eventDots,
+  final EChartSeries<ReadingChartPoint>? forecastBeforeQuiet,
+  final EChartSeries<ReadingChartPoint>? sinceLastRead,
   final EChartSeries<ReadingChartPoint>? paceProjection,
 }) {
   List<EChartSeries<ReadingChartPoint>> get chartSeries {
-    return [trajectory, ?eventDots, ?paceProjection];
+    return [
+      ?forecastBeforeQuiet,
+      ?sinceLastRead,
+      trajectory,
+      ?eventDots,
+      ?paceProjection,
+    ];
   }
 }
 
@@ -90,13 +99,15 @@ class _BooksProgressChartState() extends State<BooksProgressChart> {
       return const Center(child: Text('No reading data in this period'));
     }
 
-    final projectedCompletion = _projectedCompletion(filteredBooks);
-    final chartEnd =
-        projectedCompletion != null &&
-            projectedCompletion.isAfter(eventTimes.max)
-        ? projectedCompletion
-        : eventTimes.max;
-    final timespan = TimeSpan(beginning: eventTimes.min, end: chartEnd);
+    final LibraryBook? forecastBook = _forecastBook(filteredBooks);
+    final timespan = TimeSpan(
+      beginning: eventTimes.min,
+      end: [
+        eventTimes.max,
+        if (forecastBook != null) clock.now(),
+        ?forecastBook?.averageReadingPace?.eta,
+      ].max,
+    );
     final progressLines = _progressLines(filteredBooks, timespan);
 
     return Column(
@@ -119,6 +130,9 @@ class _BooksProgressChartState() extends State<BooksProgressChart> {
             ),
             start: timespan.beginning,
             end: timespan.end,
+            annotations: [
+              if (forecastBook != null) _forecastAnnotation(forecastBook),
+            ],
             selectedPoint: _selectedEvent?.chartPoint,
             onPointSelected: _showReadingEvent,
           ),
@@ -186,13 +200,30 @@ class _BooksProgressChartState() extends State<BooksProgressChart> {
     return _BookProgressLine(
       trajectory: _trajectorySeries(book, events, eventPoints, eventDots),
       eventDots: eventDots,
+      forecastBeforeQuiet: _forecastBeforeQuietSeries(book),
+      sinceLastRead: _sinceLastReadSeries(book),
       paceProjection: _paceProjectionSeries(book),
     );
   }
 
-  DateTime? _projectedCompletion(List<LibraryBook> books) {
+  /// The one book whose present and future this chart draws, if it does.
+  LibraryBook? _forecastBook(List<LibraryBook> books) {
     if (!widget.showPaceProjection || books.length != 1) return null;
-    return books.single.averageReadingPace?.eta;
+    final LibraryBook book = books.single;
+    return book.isReading && book.lastProgressPercent != null ? book : null;
+  }
+
+  ForecastAnnotation _forecastAnnotation(LibraryBook book) {
+    final bool isQuiet = book.hasGoneQuiet;
+    return ForecastAnnotation(
+      today: clock.now(),
+      latestPercent: book.lastProgressPercent ?? 0,
+      quietSince: isQuiet ? book.lastLoggedProgressAt : null,
+      quietCaption: isQuiet
+          ? '${(book.daysSinceLastRead ?? 0) ~/ 7} weeks quiet'
+          : null,
+      forecastBeforeQuiet: isQuiet ? book.finishForecastWhenLastRead : null,
+    );
   }
 
   List<EChartPoint<ReadingChartPoint>> _eventPoints(
@@ -271,6 +302,57 @@ class _BooksProgressChartState() extends State<BooksProgressChart> {
       ],
       color: EColors.success,
       strokeWidth: 2.2,
+      dash: EChartStrokeDash.dotted,
+      hits: EChartPointHits.ignore,
+    );
+  }
+
+  /// Flat from the last log to today: the days that pushed the finish back.
+  EChartSeries<ReadingChartPoint>? _sinceLastReadSeries(LibraryBook book) {
+    if (!widget.showPaceProjection || !book.isReading) return null;
+    final latestEvent = book.progressHistory.lastOrNull;
+    if (latestEvent == null) return null;
+    final latestPercent = book.progressPercentAt(latestEvent);
+    final DateTime now = clock.now();
+    if (latestPercent == null || !now.isAfter(latestEvent.end)) return null;
+    final latestPoint = ReadingChartPoint(book: book, event: latestEvent);
+    return EChartSeries.line(
+      id: 'since-last-read-${book.id}',
+      points: [
+        EChartPoint(
+          date: latestEvent.end,
+          value: latestPercent,
+          id: latestPoint,
+        ),
+        EChartPoint(date: now, value: latestPercent, id: latestPoint),
+      ],
+      color: book.hasGoneQuiet ? EColors.warning : EColors.textMuted,
+      strokeWidth: 2.6,
+      hits: EChartPointHits.ignore,
+    );
+  }
+
+  /// Where the book was heading before it went quiet.
+  EChartSeries<ReadingChartPoint>? _forecastBeforeQuietSeries(
+    LibraryBook book,
+  ) {
+    if (!widget.showPaceProjection || !book.hasGoneQuiet) return null;
+    final completionDate = book.finishForecastWhenLastRead;
+    final latestEvent = book.progressHistory.lastOrNull;
+    if (completionDate == null || latestEvent == null) return null;
+    final latestPoint = ReadingChartPoint(book: book, event: latestEvent);
+    return EChartSeries.line(
+      id: 'before-quiet-${book.id}',
+      points: [
+        EChartPoint(
+          date: latestEvent.end,
+          value: book.progressPercentAt(latestEvent) ?? 0,
+          id: latestPoint,
+        ),
+        EChartPoint(date: completionDate, value: 100, id: latestPoint),
+      ],
+      color: EColors.textMuted,
+      strokeWidth: 1.8,
       dash: EChartStrokeDash.dotted,
       hits: EChartPointHits.ignore,
     );

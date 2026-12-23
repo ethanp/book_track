@@ -1,7 +1,6 @@
 import 'package:books/data_model.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:books/data_model/library_book_format.dart';
-import 'package:intl/intl.dart';
 
 /// Summary statistics for a user's reading activity.
 ///
@@ -11,22 +10,8 @@ class const SummaryStats._({
   required final Map<ReadingStatus, int> statusCounts,
   required final int totalPages,
   required final int totalMinutes,
-  required final int currentStreak,
-  required final int longestStreak,
-  required final DateTime? longestStreakStart,
-  required final DateTime? longestStreakEnd,
 }) {
   int get totalHours => totalMinutes ~/ 60;
-
-  String get longestStreakDateRange {
-    if (longestStreakStart == null || longestStreakEnd == null) return '';
-    final fmt = DateFormat('MMM d');
-    final yearFmt = DateFormat("''yy");
-    final start = fmt.format(longestStreakStart!);
-    final end = fmt.format(longestStreakEnd!);
-    final year = yearFmt.format(longestStreakEnd!);
-    return start == end ? '$start $year' : '$start - $end, $year';
-  }
 
   /// Computes summary statistics for the given books within the period.
   static SummaryStats calculate(
@@ -55,16 +40,11 @@ class _StatsCalculator(
   SummaryStats compute() {
     final statusCounts = _countByStatus(_books);
     final progress = _ProgressTotals.from(_books, _periodCutoff);
-    final streak = _StreakResult.from(_books, _periodCutoff);
 
     return SummaryStats._(
       statusCounts: statusCounts,
       totalPages: progress.pages,
       totalMinutes: progress.minutes,
-      currentStreak: streak.current,
-      longestStreak: streak.longest,
-      longestStreakStart: streak.longestStart,
-      longestStreakEnd: streak.longestEnd,
     );
   }
 
@@ -155,85 +135,5 @@ class _BookProgressDeltas(final LibraryBook _book, final DateTime? _cutoff) {
     // Different format: convert via percentage
     final prevPercent = prevFormat.progressToPercent(prevEvent.progress);
     return prevPercent.map((p) => format.percentToProgress(p)) ?? 0;
-  }
-}
-
-/// Computes current and longest reading streaks with date ranges.
-class const _StreakResult._({
-  required final int current,
-  required final int longest,
-  required final DateTime? longestStart,
-  required final DateTime? longestEnd,
-}) {
-  factory from(List<LibraryBook> books, DateTime? cutoff) {
-    final activeDays = _collectActiveDays(books, cutoff);
-    if (activeDays.isEmpty) {
-      return const _StreakResult._(
-        current: 0,
-        longest: 0,
-        longestStart: null,
-        longestEnd: null,
-      );
-    }
-    return _StreakCalculator(activeDays).compute();
-  }
-
-  static Set<DateTime> _collectActiveDays(
-    List<LibraryBook> books,
-    DateTime? cutoff,
-  ) {
-    final days = <DateTime>{};
-    for (final book in books) {
-      for (final event in book.progressHistory) {
-        final date = event.end.startOfDay;
-        if (cutoff == null || !date.isBefore(cutoff)) {
-          days.add(date);
-        }
-      }
-    }
-    return days;
-  }
-}
-
-/// Performs streak calculation on a set of active days.
-class _StreakCalculator(Set<DateTime> days) {
-  final List<DateTime> _sorted = days.toList()..sort();
-
-  _StreakResult compute() {
-    final today = DateTime.now().startOfDay;
-    final yesterday = today.shiftedByDays(-1);
-    final isActive =
-        _sorted.last.sameDayAs(today) || _sorted.last.sameDayAs(yesterday);
-
-    int longest = 1, longestStart = 0, longestEnd = 0;
-    int running = 1, runningStart = 0;
-
-    for (int i = 1; i < _sorted.length; i++) {
-      final gap = _sorted[i].difference(_sorted[i - 1]).inDays;
-      if (gap == 1) {
-        running++;
-      } else if (gap > 1) {
-        if (running > longest) {
-          longest = running;
-          longestStart = runningStart;
-          longestEnd = i - 1;
-        }
-        running = 1;
-        runningStart = i;
-      }
-    }
-
-    if (running > longest) {
-      longest = running;
-      longestStart = runningStart;
-      longestEnd = _sorted.length - 1;
-    }
-
-    return _StreakResult._(
-      current: isActive ? running : 0,
-      longest: longest,
-      longestStart: _sorted[longestStart],
-      longestEnd: _sorted[longestEnd],
-    );
   }
 }
