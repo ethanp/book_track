@@ -1,22 +1,50 @@
-## What is this
+# Books
 
-An iOS app for tracking progress on reading books.
+## Why
 
-Motivation: using Goodreads for tracking books in progress is a cool idea, but the user experience
-they've implemented is too cumbersome, and unlikely to ever improve. And new tokens for the
-Goodreads API are not available anymore, so it can't be plugged-into directly. Other reading apps
-on the App Store are often very childish/gamified, and often focused on social aspects than
-tracking reading progress specifically.
+**I want the books I start to get finished, or put down on purpose, instead of quietly forgotten.**
+
+I read a few books at a time, on paper, on a screen and by ear, and finishing one can take months. At that speed it is hard to feel a book moving, and easy not to notice that one has stopped. Books makes the movement visible: where I am in each book, how fast I am really going, and when I will finish if I carry on like this.
+
+Suppose I listened to 41% of *Piranesi* by September 10 and haven't touched it since. At the pace of those first days I would have finished in September. It is now October 31 and, counting the weeks I didn't listen, the app says February 10. Seeing that, I can pick it up tonight, accept February, or let it go. Any of those is fine. Not noticing is what the app is there to prevent.
+
+## The idea
+
+**A book in progress is a line heading for a finish date.** I do one thing, which is say where I am. The app works out the rest: percent, pace, finish date, and the history of what I read and when.
+
+Goodreads can record progress, but doing it is cumbersome. Other reading apps tend to be about points or other people. This one is about me and the book I am in the middle of.
+
+## How that guides design
+
+- **Books in progress come first.** They are the only ones I can still do something about. Finished and abandoned books are the record.
+- **Saying where I am takes seconds.** Everything else depends on it, so it has to be easy enough to do every time I put the book down. Use the page, time or percent in front of me, and ask for nothing the app can work out.
+- **Pace is honest.** Days I didn't read count, so the finish date moves when I stop. It is a forecast, not a deadline.
+- **A book is one book in any format.** Percent carries my place from the paperback to the audiobook.
+- **Abandoning is a decision, not a failure.** The book keeps its place in my history.
+- **No game and no audience.** The reward is the book.
+
+When deciding what to add, emphasize or remove, ask **does this help me see where a book is heading, and choose what to do about it?**
+
+## What it does
+
+Books is a personal iPhone app with two tabs.
+
+- **Library**: where is each book heading? Every book shows its percent, pace and start date, and the ones I am reading show a finish date, soonest first. Swipe a book right to log progress. Archived books move to their own page.
+- **A book's page**: how did I get here? A chart of progress so far with a dotted line to the projected finish, above a log of each day's reading. Log, complete or abandon the book here, and add the other formats I own.
+- **Stats**: what has my reading looked like over time? A calendar of reading days, pace, pages and hours, each book's line on one chart, and the split between formats.
+
+Add a book by searching [Open Library](https://openlibrary.org), or enter it by hand.
 
 ### Screenshots
 
-#### Homescreen
+Made-up reading history, as of October 31, 2026.
 
-![homescreen.png](screenshots/homescreen.png)
+| Library | A book's page |
+| --- | --- |
+| ![Library, with books in progress first](screenshots/homescreen.png) | ![Piranesi's progress and projected finish](screenshots/book-progress.png) |
 
-#### Book progress
-
-![book-progress.png](screenshots/book-progress.png)
+Regenerate them with
+`flutter test --update-goldens test/readme_screenshot_generator_test.dart`.
 
 ## Development notes
 
@@ -40,7 +68,7 @@ flutter clean;
 ```
 
 ### Updating app on the phone
-q
+
 This way we can run the app on the phone without tethering to the dev env.
 
 * Start with a flutter build for ios in release mode (20sec)
