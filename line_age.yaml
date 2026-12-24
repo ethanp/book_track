@@ -1,0 +1,33 @@
+# What Line age in Workbench counts in this repo, by what the code is for.
+# Only the paths listed here count, and each file goes to the first match.
+user_code:
+  Tests:
+    - test
+  Say where I am in a book:
+    - lib/ui/pages/update_progress_dialog
+    - lib/ui/common/digit_keypad.dart
+    - lib/ui/common/length_input.dart
+  See where a book is heading:
+    - lib/ui/common/books_progress_chart
+    - lib/ui/common/centered_moving_average.dart
+    - lib/ui/pages/library_book/progress_chart
+  One book and its history:
+    - lib/ui/pages/library_book
+    - lib/ui/library_book_presentation.dart
+  Reading stats:
+    - lib/ui/pages/stats
+  Find and add a book:
+    - lib/ui/pages/add_a_book
+    - lib/ui/pages/search_result_detail
+    - lib/ui/pages/my_library/add_book_sheet.dart
+    - lib/services
+  My library:
+    - lib/ui/pages/my_library
+  Saved data and sync:
+    - lib/sync
+    - lib/data_model
+    - lib/data_model.dart
+    - db
+    - scripts
+  App shell and shared UI:
+    - lib
