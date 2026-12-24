@@ -1,0 +1,271 @@
+import 'package:books/data_model.dart';
+import 'package:books/data_model/library_book_format.dart';
+import 'package:books/sync/library_providers.dart';
+import 'package:books/sync/library_repository.dart';
+import 'package:books/ui/common/length_input.dart';
+import 'package:books/ui/common/progress_event_date_caption.dart';
+import 'package:ethan_ui/ethan_ui.dart';
+import 'package:ethan_utils/ethan_utils.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'update_format_selector.dart';
+
+const _log = ELogger('ProgressForm');
+
+/// Logs how far [book] has been read, or corrects [eventToUpdate], with its own
+/// submit button. After a new log it empties itself, ready for the next one.
+///
+/// A new log is timed when it is submitted, unless another time was picked.
+class const ProgressForm({
+  required final LibraryBook book,
+  final ProgressEvent? eventToUpdate,
+  final bool autofocus = false,
+  final VoidCallback? onSaved,
+}) extends ConsumerStatefulWidget {
+  @override
+  ConsumerState<ProgressForm> createState() => _ProgressFormState();
+}
+
+class _ProgressFormState() extends ConsumerState<ProgressForm> {
+  late final _FieldControllers _fieldControllers = _FieldControllers(
+    widget.eventToUpdate,
+  );
+  late String? _pickedFormatId = widget.eventToUpdate?.formatId;
+  late ProgressEventFormat? _pickedUnit = widget.eventToUpdate?.format;
+  late DateTime? _pickedTimestamp = widget.eventToUpdate?.end;
+  bool _isSaving = false;
+
+  /// Null only when the book has no formats.
+  LibraryBookFormat? get _format {
+    final String? pickedId = _pickedFormatId;
+    return (pickedId == null ? null : widget.book.formatById(pickedId)) ??
+        widget.book.lastUsedFormat ??
+        widget.book.primaryFormat ??
+        widget.book.formats.firstOrNull;
+  }
+
+  ProgressEventFormat _unitFor(LibraryBookFormat format) {
+    final ProgressEventFormat? unit = _pickedUnit ?? _lastUsedUnit;
+    if (unit == ProgressEventFormat.percent ||
+        unit == format.lengthProgressFormat) {
+      return unit!;
+    }
+    return format.defaultProgressFormat;
+  }
+
+  /// The 0 logged when a book is added is not a unit choice, so it does not
+  /// count as last used.
+  ProgressEventFormat? get _lastUsedUnit => widget.book.progressHistory.reversed
+      .where((event) => event.progress > 0)
+      .firstOrNull
+      ?.format;
+
+  @override
+  void dispose() {
+    _fieldControllers.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final LibraryBookFormat? format = _format;
+    if (format == null) {
+      return const Text('Add a format to this book to log progress.');
+    }
+    final ProgressEventFormat unit = _unitFor(format);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.book.formats.length > 1) ...[
+          _formatPicker(format),
+          ELayout.vSpace.sm,
+        ],
+        _spreadRow([
+          LengthInput(
+            controller: _fieldControllers.forFormat(unit),
+            autofocus: widget.autofocus,
+            onChanged: () => setState(() {}),
+          ),
+          _submitButton(format, unit),
+        ]),
+        ELayout.vSpace.xs,
+        _spreadRow([
+          UpdateFormatSelector(
+            currentlySelectedFormat: unit,
+            onSelected: (selected) => setState(() => _pickedUnit = selected),
+            bookFormat: format,
+          ),
+          _timestampButton(),
+        ]),
+      ],
+    );
+  }
+
+  /// Ends of one row, or two lines when large text leaves no room for both.
+  Widget _spreadRow(List<Widget> children) => Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: ELayout.spaceSm,
+    runSpacing: ELayout.spaceXs,
+    children: children,
+  );
+
+  Widget _formatPicker(LibraryBookFormat selectedFormat) {
+    return SegmentedButton<String>(
+      showSelectedIcon: false,
+      style: UpdateFormatSelector.segmentStyle,
+      selected: {selectedFormat.id},
+      segments: widget.book.formats.mapL(
+        (format) => ButtonSegment(
+          value: format.id,
+          label: Text(format.format.label, style: EText.label.small.primary),
+        ),
+      ),
+      onSelectionChanged: (selection) => _switchFormat(selection.first),
+    );
+  }
+
+  /// Starts the new format's input at the same place in the book.
+  void _switchFormat(String formatId) {
+    final LibraryBookFormat? format = widget.book.formatById(formatId);
+    if (format == null) {
+      _log.error('Format not found for ID: $formatId');
+      return;
+    }
+    setState(() {
+      _pickedFormatId = format.id;
+      _pickedUnit = format.defaultProgressFormat;
+      final int? samePosition = widget.book.suggestPositionIn(format);
+      if (samePosition == null) return;
+      _fieldControllers.fill(format.lengthProgressFormat, samePosition);
+    });
+  }
+
+  Widget _submitButton(LibraryBookFormat format, ProgressEventFormat unit) {
+    final int? position = _fieldControllers.forFormat(unit).value;
+    return FilledButton(
+      onPressed: position == null || _isSaving
+          ? null
+          : () => _save(format, unit, position),
+      child: Text(widget.eventToUpdate == null ? 'Log' : 'Save'),
+    );
+  }
+
+  Widget _timestampButton() {
+    return TextButton(
+      onPressed: _pickTimestamp,
+      child: Text(_pickedTimestamp?.slashMonthDayYearAtTime ?? 'Now'),
+    );
+  }
+
+  Future<void> _pickTimestamp() async {
+    final DateTime now = DateTime.now();
+    final DateTime initialTimestamp = _pickedTimestamp ?? now;
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: initialTimestamp,
+      firstDate: now.copyWith(year: now.year - 20),
+      lastDate: now.shiftedByDays(12),
+    );
+    if (pickedDate == null || !mounted) return;
+    final TimeOfDay? pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(initialTimestamp),
+    );
+    if (pickedTime == null || !mounted) return;
+    setState(() {
+      _pickedTimestamp = pickedDate.copyWith(
+        hour: pickedTime.hour,
+        minute: pickedTime.minute,
+      );
+    });
+  }
+
+  Future<void> _save(
+    LibraryBookFormat format,
+    ProgressEventFormat unit,
+    int position,
+  ) async {
+    setState(() => _isSaving = true);
+    try {
+      final LibraryRepository library = await ref.read(
+        libraryRepositoryProvider.future,
+      );
+      final ProgressEvent? eventToUpdate = widget.eventToUpdate;
+      if (eventToUpdate == null) {
+        await library.progress.addProgressEvent(
+          libraryBookId: widget.book.id,
+          formatId: format.id,
+          newValue: position,
+          format: unit,
+          end: _pickedTimestamp,
+        );
+      } else {
+        await library.progress.updateProgressEvent(
+          preexistingEvent: eventToUpdate,
+          updatedValue: position,
+          format: unit,
+          formatId: format.id,
+          end: _pickedTimestamp ?? eventToUpdate.end,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+    if (!mounted) return;
+    if (widget.eventToUpdate == null) _emptyForNextLog();
+    widget.onSaved?.call();
+  }
+
+  void _emptyForNextLog() {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _fieldControllers.clear();
+      _pickedTimestamp = null;
+    });
+  }
+}
+
+/// One input per unit, so switching units keeps what was typed in each.
+class _FieldControllers(ProgressEvent? eventToUpdate) {
+  this {
+    if (eventToUpdate == null) return;
+    fill(eventToUpdate.format, eventToUpdate.progress);
+  }
+
+  final _minutes = LengthInputController(mode: LengthInputMode.audiobook);
+  final _pages = LengthInputController(mode: LengthInputMode.pages);
+  final _percent = LengthInputController(mode: LengthInputMode.percent);
+
+  LengthInputController forFormat(ProgressEventFormat format) =>
+      switch (format) {
+        ProgressEventFormat.minutes => _minutes,
+        ProgressEventFormat.pageNum => _pages,
+        ProgressEventFormat.percent => _percent,
+      };
+
+  void fill(ProgressEventFormat format, int progress) {
+    switch (format) {
+      case ProgressEventFormat.minutes:
+        _minutes.setMinutes(progress);
+      case ProgressEventFormat.pageNum:
+        _pages.setPages(progress);
+      case ProgressEventFormat.percent:
+        _percent.setPercent(progress);
+    }
+  }
+
+  void clear() {
+    _minutes.clear();
+    _pages.clear();
+    _percent.clear();
+  }
+
+  void dispose() {
+    _minutes.dispose();
+    _pages.dispose();
+    _percent.dispose();
+  }
+}

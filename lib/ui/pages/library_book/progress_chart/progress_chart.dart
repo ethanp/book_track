@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 abstract final class _BookProgressPlot() {
-  static const height = BooksProgressChart.plotHeight * 0.6;
+  static const height = BooksProgressChart.plotHeight * 0.65;
 }
 
 class const ProgressChart(final LibraryBook initialBook)
@@ -43,7 +43,7 @@ class const ProgressChart(final LibraryBook initialBook)
       margin: const EdgeInsets.only(
         left: ELayout.spaceLg,
         right: ELayout.spaceLg,
-        top: ELayout.spaceLg,
+        top: ELayout.spaceSm,
       ),
       decoration: BoxDecoration(
         color: EColors.surface,

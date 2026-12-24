@@ -7,10 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'book_detail_buttons.dart';
-import 'book_details_disclosure.dart';
+import 'book_details_sheet.dart';
 import 'event_timeline.dart';
-import 'finish_forecast.dart';
 import 'progress_chart/progress_chart.dart';
+import 'reading_so_far.dart';
 
 class const LibraryBookPage(final String bookId) extends ConsumerWidget {
   @override
@@ -59,25 +59,43 @@ class const LibraryBookPage(final String bookId) extends ConsumerWidget {
   Widget _bookPage(BuildContext context, LibraryBook book) {
     return EScaffoldShell(
       contentMaxWidth: double.infinity,
-      appBar: EAppHeader(
-        title: book.book.title,
-        subtitle: book.book.author,
-        actions: [_coverThumbnail(book)],
-      ),
+      appBar: _headerOpeningDetails(context, book),
       body: SafeArea(
         bottom: false,
         child: EPageScrollView(
           padding: EdgeInsets.zero,
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              FinishForecast(book),
+              ReadingSoFar(book),
               ProgressChart(book),
               BookDetailButtons(book),
-              BookDetailsDisclosure(book),
               EventTimeline(book),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  PreferredSizeWidget _headerOpeningDetails(
+    BuildContext context,
+    LibraryBook book,
+  ) {
+    final header = EAppHeader(
+      title: book.book.title,
+      subtitle: book.book.author,
+      actions: [_coverThumbnail(book)],
+    );
+    return PreferredSize(
+      preferredSize: header.preferredSize,
+      child: Semantics(
+        button: true,
+        hint: 'Edit author, formats and cover',
+        child: InkWell(
+          onTap: () => BookDetailsSheet.show(context, book),
+          child: header,
         ),
       ),
     );

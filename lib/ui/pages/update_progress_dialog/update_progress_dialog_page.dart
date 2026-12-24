@@ -1,46 +1,15 @@
 import 'package:books/data_model.dart';
-import 'package:ethan_utils/ethan_utils.dart';
-import 'package:books/data_model/library_book_format.dart';
-import 'package:books/sync/library_providers.dart';
-import 'package:books/ui/common/length_input.dart';
-import 'package:books/ui/common/progress_event_date_caption.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'update_format_selector.dart';
+import 'progress_form.dart';
 
-const _log = ELogger('UpdateProgressDialogPage');
-
+/// [ProgressForm] in a dialog, for where the form is not already on the page:
+/// a swipe in the library, or correcting an earlier log.
 class const UpdateProgressDialogPage({
   required final LibraryBook book,
   final ProgressEvent? eventToUpdate,
-}) extends ConsumerStatefulWidget {
-  LibraryBookFormat? get _initialFormat {
-    if (eventToUpdate != null) {
-      return book.formatById(eventToUpdate!.formatId);
-    }
-    return book.lastUsedFormat ?? book.primaryFormat;
-  }
-
-  ProgressEventFormat get initialProgressFormat =>
-      eventToUpdate?.format ?? _lastUsedProgressFormat;
-
-  /// The 0 logged when a book is added is not a unit choice, so it does not
-  /// count as last used.
-  ProgressEventFormat get _lastUsedProgressFormat {
-    final ProgressEvent? lastLoggedEvent = book.progressHistory.reversed
-        .where((event) => event.progress > 0)
-        .firstOrNull;
-    if (lastLoggedEvent != null) return lastLoggedEvent.format;
-    return _initialFormat?.defaultProgressFormat ?? ProgressEventFormat.pageNum;
-  }
-
-  DateTime get initialTimestamp => eventToUpdate?.end ?? DateTime.now();
-
-  @override
-  ConsumerState createState() => _UpdateProgressDialogState();
-
+}) extends StatelessWidget {
   static Future<bool> show(BuildContext context, LibraryBook book) async {
     await showDialog<void>(
       context: context,
@@ -62,307 +31,29 @@ class const UpdateProgressDialogPage({
       ),
     );
   }
-}
-
-class _UpdateProgressDialogState()
-    extends ConsumerState<UpdateProgressDialogPage> {
-  late LibraryBookFormat? _selectedFormat = widget._initialFormat;
-  late ProgressEventFormat _selectedProgressEventFormat =
-      widget.initialProgressFormat;
-  late DateTime _selectedUpdateTimestamp = widget.initialTimestamp;
-
-  late final _FieldControllers _fieldControllers = _FieldControllers(
-    widget.eventToUpdate,
-  );
-
-  // Track the last format to detect switches
-  LibraryBookFormat? _previousFormat;
-
-  @override
-  void initState() {
-    super.initState();
-    // Ensure _selectedFormat is never null - use first format as fallback
-    if (_selectedFormat == null && widget.book.formats.isNotEmpty) {
-      _selectedFormat = widget.book.formats.first;
-      _selectedProgressEventFormat = _selectedFormat!.defaultProgressFormat;
-    }
-    _previousFormat = _selectedFormat;
-  }
-
-  bool get _hasMultipleFormats => widget.book.formats.length > 1;
 
   @override
   Widget build(BuildContext context) {
-    // Ensure we have at least one format
-    if (widget.book.formats.isEmpty) {
-      return AlertDialog(
-        title: const Text('Error'),
-        content: const Text(
-          'This book has no formats. Please add a format first.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => context.pop(false),
-            child: const Text('OK'),
-          ),
-        ],
-      );
-    }
-
     return AlertDialog(
-      title: const Text('Log progress'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_hasMultipleFormats) ...[
-              _formatPicker(),
-              if (_showContinueFromHint) _continueFromHint(),
-            ],
-            progressAmountForm(),
-            updateFormatSelector(),
-            const SizedBox(height: 15),
-            endTimePicker(),
-          ],
+      insetPadding: const EdgeInsets.all(ELayout.spaceLg),
+      title: Text(eventToUpdate == null ? 'Log progress' : 'Edit log'),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: SingleChildScrollView(
+          child: ProgressForm(
+            book: book,
+            eventToUpdate: eventToUpdate,
+            autofocus: true,
+            onSaved: () => context.pop(),
+          ),
         ),
       ),
-      actions: submitAndCancelButtons(),
-    );
-  }
-
-  bool get _showContinueFromHint =>
-      _selectedFormat != null &&
-      _previousFormat != null &&
-      _selectedFormat!.id != _previousFormat!.id &&
-      widget.book.lastProgressPercent != null;
-
-  Widget _formatPicker() {
-    // Ensure we have a selected format
-    final currentFormatId = _selectedFormat?.id ?? widget.book.formats.first.id;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: ELayout.spaceMd),
-      child: Column(
-        children: [
-          Text('Format:', style: EText.label.small),
-          const SizedBox(height: 4),
-          SegmentedButton<String>(
-            showSelectedIcon: false,
-            selected: {currentFormatId},
-            segments: widget.book.formats.mapL(
-              (format) => ButtonSegment(
-                value: format.id,
-                label: Text(format.format.label),
-              ),
-            ),
-            onSelectionChanged: (selection) {
-              final newFormat = widget.book.formatById(selection.first);
-              if (newFormat == null) {
-                _log.error('Format not found for ID: ${selection.first}');
-                return;
-              }
-
-              setState(() {
-                _previousFormat = _selectedFormat;
-                _selectedFormat = newFormat;
-                _selectedProgressEventFormat = newFormat.defaultProgressFormat;
-                _prefillSuggestedPosition(newFormat);
-              });
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _prefillSuggestedPosition(LibraryBookFormat targetFormat) {
-    final suggestedPosition = widget.book.suggestPositionIn(targetFormat);
-    if (suggestedPosition == null) return;
-
-    if (targetFormat.isAudiobook) {
-      _fieldControllers
-          .forFormat(ProgressEventFormat.minutes)
-          .setMinutes(suggestedPosition);
-    } else {
-      _fieldControllers
-          .forFormat(ProgressEventFormat.pageNum)
-          .setPages(suggestedPosition);
-    }
-  }
-
-  Widget _continueFromHint() {
-    final percent = widget.book.lastProgressPercent;
-    if (percent == null || _selectedFormat == null) return const SizedBox();
-
-    final suggestedPosition = widget.book.suggestPositionIn(_selectedFormat!);
-    if (suggestedPosition == null) return const SizedBox();
-
-    final positionStr = _selectedFormat!.isAudiobook
-        ? suggestedPosition.minsToHhMm
-        : suggestedPosition.toString();
-    final unit = _selectedFormat!.isAudiobook ? '' : ' pages';
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        'You were at ${percent.toStringAsFixed(0)}% (~$positionStr$unit)',
-        style: EText.caption.copyWith(fontStyle: FontStyle.italic),
-      ),
-    );
-  }
-
-  Widget progressAmountForm() {
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: LengthInput(
-        controller: _fieldControllers.forFormat(_selectedProgressEventFormat),
-        autofocus: true,
-        onChanged: () => setState(() {}),
-      ),
-    );
-  }
-
-  Widget updateFormatSelector() {
-    return UpdateFormatSelector(
-      currentlySelectedFormat: _selectedProgressEventFormat,
-      onSelected: (selected) =>
-          setState(() => _selectedProgressEventFormat = selected),
-      bookFormat: _selectedFormat ?? widget.book.formats.first,
-    );
-  }
-
-  Widget endTimePicker() {
-    return Column(
-      children: [
-        const Text('Set log timestamp:'),
+      actions: [
         TextButton(
-          onPressed: _pickUpdateTimestamp,
-          child: Text(_selectedUpdateTimestamp.slashMonthDayYearAtTime),
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
         ),
       ],
     );
-  }
-
-  Future<void> _pickUpdateTimestamp() async {
-    final dateTimeNow = DateTime.now();
-    final pickedDate = await showDatePicker(
-      context: context,
-      initialDate: _selectedUpdateTimestamp,
-      firstDate: dateTimeNow.copyWith(year: dateTimeNow.year - 20),
-      lastDate: dateTimeNow.shiftedByDays(12),
-    );
-    if (pickedDate == null || !mounted) return;
-    final pickedTime = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(_selectedUpdateTimestamp),
-    );
-    if (pickedTime == null || !mounted) return;
-    setState(() {
-      _selectedUpdateTimestamp = DateTime(
-        pickedDate.year,
-        pickedDate.month,
-        pickedDate.day,
-        pickedTime.hour,
-        pickedTime.minute,
-      );
-    });
-  }
-
-  List<Widget> submitAndCancelButtons() => _fieldControllers.dialogActions(
-    context,
-    _selectedProgressEventFormat,
-    _submit,
-  );
-
-  Future<void> _submit() async {
-    // Ensure format is set - fallback to first format if somehow null
-    if (_selectedFormat == null) {
-      if (widget.book.formats.isEmpty) {
-        _log.error('Book has no formats');
-        context.pop(false);
-        return;
-      }
-      _selectedFormat = widget.book.formats.first;
-      _selectedProgressEventFormat = _selectedFormat!.defaultProgressFormat;
-      _log.log(
-        'Format was null, using first format: ${_selectedFormat!.format.name}',
-      );
-    }
-
-    final int? newLen = _fieldControllers.value(_selectedProgressEventFormat);
-    if (newLen == null) {
-      _log.error('invalid length input');
-      context.pop(false);
-      return;
-    }
-
-    _log.log(
-      'Submitting progress: formatId=${_selectedFormat!.id}, value=$newLen, format=${_selectedProgressEventFormat.name}',
-    );
-    final libraryRepository = await ref.read(libraryRepositoryProvider.future);
-    if (widget.eventToUpdate != null) {
-      _log.log('updating progress to $newLen');
-      await libraryRepository.progress.updateProgressEvent(
-        preexistingEvent: widget.eventToUpdate!,
-        updatedValue: newLen,
-        format: _selectedProgressEventFormat,
-        formatId: _selectedFormat!.id,
-        end: _selectedUpdateTimestamp,
-      );
-    } else {
-      await libraryRepository.progress.addProgressEvent(
-        libraryBookId: widget.book.id,
-        formatId: _selectedFormat!.id,
-        newValue: newLen,
-        format: _selectedProgressEventFormat,
-        end: _selectedUpdateTimestamp,
-      );
-    }
-    if (mounted) context.pop(true);
-  }
-}
-
-/// Manages LengthInputController instances for each ProgressEventFormat mode.
-/// Uses shared LengthInputController for consistent behavior across the app.
-class _FieldControllers(ProgressEvent? eventToUpdate) {
-  this {
-    if (eventToUpdate == null) return;
-    final progress = eventToUpdate.progress;
-    switch (eventToUpdate.format) {
-      case ProgressEventFormat.minutes:
-        _minutes.setMinutes(progress);
-      case ProgressEventFormat.pageNum:
-        _pages.setPages(progress);
-      case ProgressEventFormat.percent:
-        _percent.setPercent(progress);
-    }
-  }
-
-  final _minutes = LengthInputController(mode: LengthInputMode.audiobook);
-  final _pages = LengthInputController(mode: LengthInputMode.pages);
-  final _percent = LengthInputController(mode: LengthInputMode.percent);
-
-  LengthInputController forFormat(ProgressEventFormat format) =>
-      switch (format) {
-        ProgressEventFormat.minutes => _minutes,
-        ProgressEventFormat.pageNum => _pages,
-        ProgressEventFormat.percent => _percent,
-      };
-
-  FocusNode? firstEmptyFormField(ProgressEventFormat format) =>
-      forFormat(format).firstEmptyField;
-
-  int? value(ProgressEventFormat format) => forFormat(format).value;
-
-  List<Widget> dialogActions(
-    BuildContext context,
-    ProgressEventFormat format,
-    VoidCallback onLengthSubmitted,
-  ) => forFormat(format).dialogActions(context, onLengthSubmitted);
-
-  void dispose() {
-    _minutes.dispose();
-    _pages.dispose();
-    _percent.dispose();
   }
 }

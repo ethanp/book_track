@@ -397,6 +397,8 @@ class LibraryBook(
 
     return AverageReadingPace(
       unitsPerDay: unitsPerDay,
+      percentPerDay:
+          percentGained / (elapsed.inMicroseconds / Duration.microsecondsPerDay),
       isAudiobook: format.isAudiobook,
       eta: eta,
     );
@@ -432,17 +434,19 @@ class const ProgressSincePrevious({
 
 class const AverageReadingPace({
   required final double unitsPerDay,
+  required final double percentPerDay,
   required final bool isAudiobook,
   final DateTime? eta,
 }) {
   String get unitLabel => isAudiobook ? 'min' : 'pages';
 
-  String get paceLabel {
-    final String formatted = unitsPerDay >= 10
-        ? unitsPerDay.round().toString()
-        : unitsPerDay.toStringAsFixed(1);
-    return '$formatted $unitLabel/day';
-  }
+  String get paceLabel => '${_wholeFromTen(unitsPerDay)} $unitLabel/day';
+
+  String get percentPerWeekLabel => '${_wholeFromTen(percentPerDay * 7)}%/wk';
+
+  /// Whole numbers from 10 up, one decimal below.
+  static String _wholeFromTen(double amount) =>
+      amount >= 10 ? amount.round().toString() : amount.toStringAsFixed(1);
 
   String? get etaCaption {
     final DateTime? finishDate = eta;

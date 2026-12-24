@@ -62,6 +62,13 @@ class LengthInputController({
   void setPages(int pages) => _pagesController.text = pages.toString();
   void setPercent(int percent) => _percentController.text = percent.toString();
 
+  void clear() {
+    _hoursController.clear();
+    _minutesController.clear();
+    _pagesController.clear();
+    _percentController.clear();
+  }
+
   /// Parses input to total value based on mode.
   /// Returns null if input is invalid or empty.
   int? get value {
@@ -160,7 +167,7 @@ class const LengthInput({
 
   Widget _audiobookInput() {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: [
         _digitField(
           controller: controller.hoursController,

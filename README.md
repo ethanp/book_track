@@ -30,7 +30,7 @@ When deciding what to add, emphasize or remove, ask **does this help me see wher
 Books is a personal iPhone app with two tabs.
 
 - **Library**: where is each book heading? Every book shows its percent, pace and start date, and the ones I am reading show a finish date, soonest first. Swipe a book right to log progress. Archived books move to their own page.
-- **A book's page**: where is this book heading, and how did I get here? It opens on the finish date. When I haven't logged for two weeks, it also says what the date was when I last read, and the chart marks the quiet stretch between the progress so far and the dotted line to the finish. Log, finish or abandon the book right below, or resume one I abandoned. Author, formats and cover are folded away above a log of each day's reading.
+- **A book's page**: where is this book heading, and how did I get here? It opens on how far I am, when I started and my pace per day and per week, over a chart whose dotted line ends at the finish date. When I haven't logged for two weeks, the chart marks the quiet stretch and what the date was when I last read. Say where I am right below, and finish or abandon the book, or resume one I abandoned. Under that is a log of each day's reading. Tap the top bar for the author, formats and cover.
 - **Stats**: what has my reading looked like over time? A calendar of reading days, pace, pages and hours, each book's line on one chart, and the split between formats.
 
 Add a book by searching [Open Library](https://openlibrary.org), or enter it by hand.

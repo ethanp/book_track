@@ -9,29 +9,23 @@ class const UpdateFormatSelector({
   required final void Function(ProgressEventFormat) onSelected,
   required final LibraryBookFormat bookFormat,
 }) extends StatelessWidget {
+  static final segmentStyle = ButtonStyle(
+    backgroundColor: ifSelected(EColors.accent, otw: EColors.border),
+    foregroundColor: ifSelected(EColors.textPrimary, otw: EColors.textPrimary),
+    visualDensity: VisualDensity.compact,
+  );
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text('Progress format:'),
-        SegmentedButton<ProgressEventFormat>(
-          showSelectedIcon: false,
-          style: ButtonStyle(
-            backgroundColor: ifSelected(EColors.accent, otw: EColors.border),
-            foregroundColor: ifSelected(
-              EColors.textPrimary,
-              otw: EColors.textPrimary,
-            ),
-            visualDensity: VisualDensity.comfortable,
-          ),
-          selected: {currentlySelectedFormat},
-          segments: segments(),
-          // Because multi-selection is disabled by default for the
-          // SegmentedButton, the `selection` argument will *only* contain
-          // the newly selected segment (weird API, I know).
-          onSelectionChanged: (selection) => onSelected(selection.first),
-        ),
-      ],
+    return SegmentedButton<ProgressEventFormat>(
+      showSelectedIcon: false,
+      style: segmentStyle,
+      selected: {currentlySelectedFormat},
+      segments: segments(),
+      // Because multi-selection is disabled by default for the
+      // SegmentedButton, the `selection` argument will *only* contain
+      // the newly selected segment (weird API, I know).
+      onSelectionChanged: (selection) => onSelected(selection.first),
     );
   }
 
@@ -45,7 +39,7 @@ class const UpdateFormatSelector({
   List<ButtonSegment<ProgressEventFormat>> segments() {
     final Map<ProgressEventFormat, String> formatLabels = {
       bookFormat.lengthProgressFormat: bookFormat.isAudiobook
-          ? 'audio hh:mm'
+          ? 'time'
           : 'pages',
       ProgressEventFormat.percent: '%',
     };

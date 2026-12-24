@@ -3,7 +3,7 @@ import 'package:books/data_model/library_book_format.dart';
 import 'package:books/sync/library_providers.dart';
 import 'package:books/sync/library_repository.dart';
 import 'package:books/ui/common/confirmation_dialog.dart';
-import 'package:books/ui/pages/update_progress_dialog/update_progress_dialog_page.dart';
+import 'package:books/ui/pages/update_progress_dialog/progress_form.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,8 +24,8 @@ class const BookDetailButtons(final LibraryBook book) extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: switch (book.readingStatus) {
           ReadingStatus.reading => [
-            _logProgress(context),
-            ELayout.vSpace.sm,
+            _progressForm(),
+            ELayout.vSpace.md,
             Row(
               children: [
                 Expanded(child: _finish(ref)),
@@ -45,15 +45,24 @@ class const BookDetailButtons(final LibraryBook book) extends ConsumerWidget {
     );
   }
 
-  Widget _logProgress(BuildContext context) {
-    return FilledButton(
-      onPressed: () => UpdateProgressDialogPage.show(context, book),
-      child: const Text('Log progress'),
+  Widget _progressForm() {
+    return ESurface(
+      kind: ESurfaceKind.panel,
+      padding: const EdgeInsets.all(ELayout.spaceMd),
+      selectable: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Log progress', style: EText.cardTitle),
+          ELayout.vSpace.sm,
+          ProgressForm(book: book),
+        ],
+      ),
     );
   }
 
   Widget _finish(WidgetRef ref) {
-    return _secondary('Finished it', () async {
+    return _secondary('Finished it', tint: EColors.success, () async {
       final LibraryBookFormat? format =
           book.lastUsedFormat ?? book.primaryFormat;
       if (format == null) return;
@@ -70,7 +79,7 @@ class const BookDetailButtons(final LibraryBook book) extends ConsumerWidget {
   }
 
   Widget _abandon(WidgetRef ref) {
-    return _secondary('Abandon', () async {
+    return _secondary('Abandon', tint: EColors.danger, () async {
       final LibraryRepository library = await ref.read(
         libraryRepositoryProvider.future,
       );
@@ -112,9 +121,17 @@ class const BookDetailButtons(final LibraryBook book) extends ConsumerWidget {
     );
   }
 
-  Widget _secondary(String title, VoidCallback onActivated) {
+  /// [tint] hints at the outcome in the label, border and a faint fill.
+  Widget _secondary(String title, VoidCallback onActivated, {Color? tint}) {
     return OutlinedButton(
       onPressed: onActivated,
+      style: tint == null
+          ? null
+          : OutlinedButton.styleFrom(
+              foregroundColor: Color.lerp(EColors.textSecondary, tint, 0.65),
+              backgroundColor: tint.withValues(alpha: 0.06),
+              side: BorderSide(color: tint.withValues(alpha: 0.35)),
+            ),
       child: FittedBox(fit: BoxFit.scaleDown, child: Text(title)),
     );
   }

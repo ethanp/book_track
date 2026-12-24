@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'cover_search_dialog.dart';
+import 'cover_zoom_dialog.dart';
 import 'library_book_detail_card.dart';
 import 'single_format_line.dart';
 import 'paste_cover_link_dialog.dart';
@@ -199,10 +200,16 @@ class _PropertiesCardState() extends State<_PropertiesCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              BookCover(
-                width: _coverThumbWidth,
-                height: _coverThumbWidth / BookCover.aspectRatioOf(coverArt),
-                bytes: coverArt,
+              GestureDetector(
+                onTap:
+                    coverArt == null || BookCover.pixelSizeOf(coverArt) == null
+                    ? null
+                    : () => CoverZoomDialog.show(context, coverArt),
+                child: BookCover(
+                  width: _coverThumbWidth,
+                  height: _coverThumbWidth / BookCover.aspectRatioOf(coverArt),
+                  bytes: coverArt,
+                ),
               ),
               const Text(
                 'Cover',

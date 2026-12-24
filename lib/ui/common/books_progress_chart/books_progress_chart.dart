@@ -67,6 +67,8 @@ class _BookProgressLine({
 }
 
 class _BooksProgressChartState() extends State<BooksProgressChart> {
+  static const _plotTopPadding = 8.0;
+
   _SelectedReadingEvent? _selectedEvent;
 
   @override
@@ -130,6 +132,9 @@ class _BooksProgressChartState() extends State<BooksProgressChart> {
             ),
             start: timespan.beginning,
             end: timespan.end,
+            topPadding: forecastBook?.averageReadingPace?.eta == null
+                ? _plotTopPadding
+                : ForecastAnnotation.finishCaptionRoom,
             annotations: [
               if (forecastBook != null) _forecastAnnotation(forecastBook),
             ],
@@ -218,6 +223,7 @@ class _BooksProgressChartState() extends State<BooksProgressChart> {
     return ForecastAnnotation(
       today: clock.now(),
       latestPercent: book.lastProgressPercent ?? 0,
+      finish: book.averageReadingPace?.eta,
       quietSince: isQuiet ? book.lastLoggedProgressAt : null,
       quietCaption: isQuiet
           ? '${(book.daysSinceLastRead ?? 0) ~/ 7} weeks quiet'
