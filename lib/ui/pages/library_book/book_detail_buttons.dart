@@ -14,12 +14,16 @@ class const BookDetailButtons(
   final LibraryBook book, {
   required final ValueChanged<bool> onKeypadToggled,
 }) extends ConsumerWidget {
+  /// A card's shadow takes up part of the gap below it, so this looks the same
+  /// as [ELayout.spaceLg] below a button.
+  static const _gapUnderCard = ELayout.spaceXl;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         ELayout.spaceLg,
-        ELayout.spaceLg,
+        _gapUnderCard,
         ELayout.spaceLg,
         0,
       ),
@@ -28,11 +32,11 @@ class const BookDetailButtons(
         children: switch (book.readingStatus) {
           ReadingStatus.reading => [
             _progressForm(),
-            ELayout.vSpace.md,
+            const SizedBox(height: _gapUnderCard),
             Row(
               children: [
                 Expanded(child: _finish(ref)),
-                ELayout.hSpace.sm,
+                ELayout.hSpace.md,
                 Expanded(child: _abandon(ref)),
               ],
             ),

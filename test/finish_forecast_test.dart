@@ -199,7 +199,10 @@ void main() {
         await tester.pumpAndSettle();
 
         final double keypadTop = tester.getRect(find.byType(DigitKeypad)).top;
-        expect(tester.getRect(panel).bottom, moreOrLessEquals(keypadTop));
+        expect(
+          tester.getRect(panel).bottom,
+          moreOrLessEquals(keypadTop - ELayout.spaceLg),
+        );
         expect(
           tester.getRect(find.text('Abandon')).top,
           greaterThan(keypadTop),

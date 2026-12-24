@@ -17,16 +17,6 @@ class const ProgressDayCard(
 ) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _timelineStem(onTop: true),
-        _card(),
-        _timelineStem(onTop: false),
-      ],
-    );
-  }
-
-  Widget _card() {
     return ESurface(
       kind: ESurfaceKind.panel,
       padding: const EdgeInsets.all(ELayout.spaceSm),
@@ -104,24 +94,6 @@ class const ProgressDayCard(
         style: AppTextStyles.body.copyWith(
           color: EColors.success,
           fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-
-  Widget _timelineStem({required bool onTop}) {
-    return Container(
-      height: 6,
-      width: 12,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(onTop ? 0 : 3),
-          bottom: Radius.circular(onTop ? 3 : 0),
-        ),
-        gradient: LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [EColors.border, EColors.surfaceRaised, EColors.border],
         ),
       ),
     );

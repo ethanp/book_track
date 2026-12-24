@@ -37,8 +37,9 @@ class const UpdateProgressDialogPage({
   Widget build(BuildContext context) {
     return AlertDialog(
       alignment: Alignment.bottomCenter,
-      insetPadding: const EdgeInsets.all(ELayout.spaceLg)
-          .copyWith(bottom: DigitKeypad.heightIn(context) + ELayout.spaceSm),
+      insetPadding: const EdgeInsets.all(ELayout.spaceLg).copyWith(
+        bottom: DigitKeypad.heightIn(context) + ProgressForm.gapAboveKeypad,
+      ),
       content: SizedBox(
         width: double.maxFinite,
         child: SingleChildScrollView(

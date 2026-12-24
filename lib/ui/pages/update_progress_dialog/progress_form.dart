@@ -29,8 +29,11 @@ class const ProgressForm({
   /// room below its content for the form to scroll clear of it.
   final ValueChanged<bool>? onKeypadToggled,
 }) extends ConsumerStatefulWidget {
-  /// Around the form in its panel, and so between the fields and the keypad.
-  static const panelPadding = ELayout.spaceMd;
+  /// Around the form in its panel.
+  static const panelPadding = ELayout.spaceLg;
+
+  /// Between the panel and the keypad, once typing starts.
+  static const gapAboveKeypad = ELayout.spaceLg;
 
   @override
   ConsumerState<ProgressForm> createState() => _ProgressFormState();
@@ -80,7 +83,7 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
     }
   }
 
-  /// Scrolls the page so that the form's panel ends where the keypad begins.
+  /// Scrolls the page so that the form's panel sits just above the keypad.
   void _scrollOntoKeypad() {
     if (!mounted) return;
     final ScrollPosition? page = Scrollable.maybeOf(context)?.position;
@@ -88,7 +91,8 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
     final form = context.findRenderObject()! as RenderBox;
     final double panelBottom =
         form.localToGlobal(Offset(0, form.size.height)).dy +
-        ProgressForm.panelPadding;
+        ProgressForm.panelPadding +
+        ProgressForm.gapAboveKeypad;
     final double keypadTop =
         MediaQuery.sizeOf(context).height - DigitKeypad.heightIn(context);
     page.animateTo(
@@ -142,10 +146,10 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
           ),
         ]),
         if (widget.book.formats.length > 1) ...[
-          ELayout.vSpace.xs,
+          ELayout.vSpace.md,
           _formatPicker(format),
         ],
-        ELayout.vSpace.xs,
+        ELayout.vSpace.md,
         _spreadRow([
           Focus(
             canRequestFocus: false,
@@ -236,6 +240,10 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
   Widget _timestampButton() {
     return TextButton(
       onPressed: _pickTimestamp,
+      style: TextButton.styleFrom(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(0, 36),
+      ),
       child: Text(_pickedTimestamp?.slashMonthDayYearAtTime ?? 'Now'),
     );
   }

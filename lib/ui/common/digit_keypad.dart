@@ -15,6 +15,8 @@ class const DigitKeypad({
   /// Null while there is nothing to submit.
   required final VoidCallback? onSubmitted,
 }) extends StatelessWidget {
+  static const _keyGap = ELayout.spaceSm;
+
   /// The bottom half of the screen: easy to tap, and always the same size.
   static double heightIn(BuildContext context) =>
       MediaQuery.sizeOf(context).height / 2;
@@ -27,8 +29,9 @@ class const DigitKeypad({
         height: heightIn(context),
         child: SafeArea(
           top: false,
-          minimum: const EdgeInsets.all(ELayout.spaceSm),
+          minimum: const EdgeInsets.all(ELayout.spaceLg),
           child: Column(
+            spacing: _keyGap,
             children: [
               for (final firstDigit in const [1, 4, 7])
                 _keyRow([
@@ -45,6 +48,7 @@ class const DigitKeypad({
 
   Widget _keyRow(List<Widget> keys) => Expanded(
     child: Row(
+      spacing: _keyGap,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [for (final Widget key in keys) Expanded(child: key)],
     ),
@@ -82,22 +86,19 @@ class const DigitKeypad({
     required Color color,
     required Widget child,
   }) {
-    return Padding(
-      padding: const EdgeInsets.all(ELayout.spaceXs / 2),
-      child: Material(
-        color: color,
-        borderRadius: ELayout.borderRadiusSm,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          canRequestFocus: false,
-          onTap: onActivated == null
-              ? null
-              : () {
-                  HapticFeedback.selectionClick();
-                  onActivated();
-                },
-          child: Center(child: child),
-        ),
+    return Material(
+      color: color,
+      borderRadius: ELayout.borderRadiusMd,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        canRequestFocus: false,
+        onTap: onActivated == null
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                onActivated();
+              },
+        child: Center(child: child),
       ),
     );
   }
