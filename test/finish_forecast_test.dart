@@ -10,7 +10,6 @@ import 'package:books/ui/common/book_cover.dart';
 import 'package:books/ui/common/digit_keypad.dart';
 import 'package:books/ui/library_book_presentation.dart';
 import 'package:books/ui/pages/library_book/library_book_page.dart';
-import 'package:books/ui/pages/library_book/reading_so_far.dart';
 import 'package:books/ui/pages/update_progress_dialog/progress_form.dart';
 import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
@@ -183,20 +182,33 @@ void main() {
       expect(library.progress.logged.last, 'audio 40 percent at null');
     });
 
-    testWidgets('the keypad leaves the form in view and closes on a tap '
-        'elsewhere', (tester) async {
+    testWidgets('the keypad comes up right under the fields, over the finish '
+        'and abandon buttons', (tester) async {
       await _showBookPage(tester, _audiobook([(DateTime(2026, 10, 1), 30)]));
-      await tester.tap(find.byType(TextField).first);
-      await tester.pumpAndSettle();
-
-      expect(
-        tester.getRect(find.byType(ProgressForm)).bottom,
-        lessThan(tester.getRect(find.byType(DigitKeypad)).top),
+      final Finder panel = find.ancestor(
+        of: find.byType(ProgressForm),
+        matching: find.byType(ESurface),
       );
+      for (final double scrolledBy in [0, 150]) {
+        await tester.drag(
+          find.byType(SingleChildScrollView).first,
+          Offset(0, -scrolledBy),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(TextField).first);
+        await tester.pumpAndSettle();
 
-      await tester.tapAt(tester.getCenter(find.byType(ReadingSoFar)));
-      await tester.pumpAndSettle();
-      expect(find.byType(DigitKeypad), findsNothing);
+        final double keypadTop = tester.getRect(find.byType(DigitKeypad)).top;
+        expect(tester.getRect(panel).bottom, moreOrLessEquals(keypadTop));
+        expect(
+          tester.getRect(find.text('Abandon')).top,
+          greaterThan(keypadTop),
+        );
+
+        await tester.tapAt(tester.getTopLeft(panel) - const Offset(0, 30));
+        await tester.pumpAndSettle();
+        expect(find.byType(DigitKeypad), findsNothing);
+      }
     });
 
     testWidgets('the top bar opens the details', (tester) async {

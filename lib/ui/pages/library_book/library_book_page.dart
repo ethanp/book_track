@@ -2,6 +2,7 @@ import 'package:books/data_model.dart';
 import 'package:books/riverpods.dart';
 import 'package:books/ui/common/design.dart';
 import 'package:books/ui/common/book_cover.dart';
+import 'package:books/ui/common/digit_keypad.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,9 +13,17 @@ import 'event_timeline.dart';
 import 'progress_chart/progress_chart.dart';
 import 'reading_so_far.dart';
 
-class const LibraryBookPage(final String bookId) extends ConsumerWidget {
+class const LibraryBookPage(final String bookId)
+    extends ConsumerStatefulWidget {
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LibraryBookPage> createState() => _LibraryBookPageState();
+}
+
+class _LibraryBookPageState() extends ConsumerState<LibraryBookPage> {
+  bool _isKeypadUp = false;
+
+  @override
+  Widget build(BuildContext context) {
     final libraryAsync = ref.watch(userLibraryProvider);
     return libraryAsync.when(
       loading: () => const EScaffoldShell(
@@ -34,7 +43,7 @@ class const LibraryBookPage(final String bookId) extends ConsumerWidget {
       ),
       data: (books) {
         final LibraryBook? book = books
-            .where((book) => book.id == bookId)
+            .where((book) => book.id == widget.bookId)
             .firstOrNull;
         if (book == null) {
           _popDetailOnceBookIsGone(context);
@@ -70,8 +79,13 @@ class const LibraryBookPage(final String bookId) extends ConsumerWidget {
             children: [
               ReadingSoFar(book),
               ProgressChart(book),
-              BookDetailButtons(book),
+              BookDetailButtons(
+                book,
+                onKeypadToggled: (isKeypadUp) =>
+                    setState(() => _isKeypadUp = isKeypadUp),
+              ),
               EventTimeline(book),
+              if (_isKeypadUp) SizedBox(height: DigitKeypad.heightIn(context)),
             ],
           ),
         ),

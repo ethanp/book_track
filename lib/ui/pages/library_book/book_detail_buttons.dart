@@ -10,7 +10,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// What to do about where the book is heading.
-class const BookDetailButtons(final LibraryBook book) extends ConsumerWidget {
+class const BookDetailButtons(
+  final LibraryBook book, {
+  required final ValueChanged<bool> onKeypadToggled,
+}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
@@ -48,9 +51,9 @@ class const BookDetailButtons(final LibraryBook book) extends ConsumerWidget {
   Widget _progressForm() {
     return ESurface(
       kind: ESurfaceKind.panel,
-      padding: const EdgeInsets.all(ELayout.spaceMd),
+      padding: const EdgeInsets.all(ProgressForm.panelPadding),
       selectable: false,
-      child: ProgressForm(book: book),
+      child: ProgressForm(book: book, onKeypadToggled: onKeypadToggled),
     );
   }
 

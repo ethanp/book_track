@@ -24,7 +24,14 @@ class const ProgressForm({
   final ProgressEvent? eventToUpdate,
   final bool autofocus = false,
   final VoidCallback? onSaved,
+
+  /// Called with whether the keypad is now up, so that a scrolling page can make
+  /// room below its content for the form to scroll clear of it.
+  final ValueChanged<bool>? onKeypadToggled,
 }) extends ConsumerStatefulWidget {
+  /// Around the form in its panel, and so between the fields and the keypad.
+  static const panelPadding = ELayout.spaceMd;
+
   @override
   ConsumerState<ProgressForm> createState() => _ProgressFormState();
 }
@@ -64,8 +71,35 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
       .firstOrNull
       ?.format;
 
-  void _showKeypadWhileTyping(bool isTyping) =>
-      isTyping ? _keypad.show() : _keypad.hide();
+  void _showKeypadWhileTyping(bool isTyping) {
+    isTyping ? _keypad.show() : _keypad.hide();
+    widget.onKeypadToggled?.call(isTyping);
+    if (isTyping) {
+      // The room the page makes for the keypad is there from the next frame.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollOntoKeypad());
+    }
+  }
+
+  /// Scrolls the page so that the form's panel ends where the keypad begins.
+  void _scrollOntoKeypad() {
+    if (!mounted) return;
+    final ScrollPosition? page = Scrollable.maybeOf(context)?.position;
+    if (page == null) return;
+    final form = context.findRenderObject()! as RenderBox;
+    final double panelBottom =
+        form.localToGlobal(Offset(0, form.size.height)).dy +
+        ProgressForm.panelPadding;
+    final double keypadTop =
+        MediaQuery.sizeOf(context).height - DigitKeypad.heightIn(context);
+    page.animateTo(
+      (page.pixels + panelBottom - keypadTop).clamp(
+        page.minScrollExtent,
+        page.maxScrollExtent,
+      ),
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
+  }
 
   @override
   void dispose() {

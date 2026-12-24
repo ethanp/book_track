@@ -1,4 +1,5 @@
 import 'package:books/data_model.dart';
+import 'package:books/ui/common/digit_keypad.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,7 +36,9 @@ class const UpdateProgressDialogPage({
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      insetPadding: const EdgeInsets.all(ELayout.spaceLg),
+      alignment: Alignment.bottomCenter,
+      insetPadding: const EdgeInsets.all(ELayout.spaceLg)
+          .copyWith(bottom: DigitKeypad.heightIn(context) + ELayout.spaceSm),
       content: SizedBox(
         width: double.maxFinite,
         child: SingleChildScrollView(

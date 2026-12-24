@@ -15,18 +15,20 @@ class const DigitKeypad({
   /// Null while there is nothing to submit.
   required final VoidCallback? onSubmitted,
 }) extends StatelessWidget {
-  static const _keyHeight = 52.0;
+  /// The bottom half of the screen: easy to tap, and always the same size.
+  static double heightIn(BuildContext context) =>
+      MediaQuery.sizeOf(context).height / 2;
 
   @override
   Widget build(BuildContext context) {
     return Material(
       color: EColors.surface,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.all(ELayout.spaceSm),
+      child: SizedBox(
+        height: heightIn(context),
+        child: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.all(ELayout.spaceSm),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
             children: [
               for (final firstDigit in const [1, 4, 7])
                 _keyRow([
@@ -41,8 +43,12 @@ class const DigitKeypad({
     );
   }
 
-  Widget _keyRow(List<Widget> keys) =>
-      Row(children: [for (final Widget key in keys) Expanded(child: key)]);
+  Widget _keyRow(List<Widget> keys) => Expanded(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [for (final Widget key in keys) Expanded(child: key)],
+    ),
+  );
 
   Widget _digitKey(int digit) => _key(
     onActivated: () => onDigitTyped(digit),
@@ -90,10 +96,7 @@ class const DigitKeypad({
                   HapticFeedback.selectionClick();
                   onActivated();
                 },
-          child: SizedBox(
-            height: _keyHeight,
-            child: Center(child: child),
-          ),
+          child: Center(child: child),
         ),
       ),
     );
