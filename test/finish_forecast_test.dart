@@ -297,6 +297,54 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
 
+    testWidgets('Edit log sits as far above the keypad as Log progress does, '
+        'on a phone with a home indicator', (tester) async {
+      const FakeViewPadding phoneInsets = FakeViewPadding(
+        top: 177,
+        bottom: 102,
+      );
+      tester.view.padding = phoneInsets;
+      tester.view.viewPadding = phoneInsets;
+      await _showBookPage(tester, _audiobook([(DateTime(2026, 10, 1), 30)]));
+      await tester.tap(find.byIcon(Icons.edit).last);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .getRect(
+              find.descendant(
+                of: find.byType(UpdateProgressDialogPage),
+                matching: find.byType(ESurface),
+              ),
+            )
+            .bottom,
+        moreOrLessEquals(
+          tester.getRect(find.byType(DigitKeypad)).top -
+              ProgressForm.gapAboveKeypad,
+        ),
+      );
+    });
+
+    testWidgets('screen readers keep working through Edit log', (tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await _showBookPage(tester, _audiobook([(DateTime(2026, 10, 1), 30)]));
+      expect(find.semantics.byLabel('Abandon'), findsOne);
+
+      await tester.tap(find.byIcon(Icons.edit).last);
+      await tester.pumpAndSettle();
+      expect(find.semantics.byLabel('Edit log'), findsOne);
+      expect(find.semantics.byLabel('Save'), findsOne);
+      expect(find.semantics.byLabel('7'), findsOne);
+
+      await tester.tapAt(const Offset(200, 200));
+      await tester.pumpAndSettle();
+      expect(find.semantics.byLabel('Abandon'), findsOne);
+
+      await tester.tap(find.byType(TextField).first);
+      await tester.pumpAndSettle();
+      expect(find.semantics.byLabel('Log'), findsOne);
+      semantics.dispose();
+    });
+
     testWidgets('the top bar opens the details', (tester) async {
       await _showBookPage(tester, _audiobook([(DateTime(2026, 10, 30), 30)]));
       expect(find.text('Remove'), findsNothing);

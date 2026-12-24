@@ -1,5 +1,6 @@
+import 'dart:ui' show SemanticsRole;
+
 import 'package:books/data_model.dart';
-import 'package:books/ui/common/digit_keypad.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +15,7 @@ class const UpdateProgressDialogPage({
   static Future<bool> show(BuildContext context, LibraryBook book) async {
     await showDialog<void>(
       context: context,
+      useSafeArea: false, // The keypad reaches the bottom of the screen.
       builder: (context) => UpdateProgressDialogPage(book: book),
     );
     return false; // <- This means *don't* remove the book from the ListView.
@@ -26,6 +28,7 @@ class const UpdateProgressDialogPage({
   ) async {
     await showDialog<void>(
       context: context,
+      useSafeArea: false, // The keypad reaches the bottom of the screen.
       builder: (context) => UpdateProgressDialogPage(
         book: libraryBook,
         eventToUpdate: progressEvent,
@@ -35,22 +38,20 @@ class const UpdateProgressDialogPage({
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      alignment: Alignment.bottomCenter,
-      insetPadding: const EdgeInsets.all(ELayout.spaceLg).copyWith(
-        bottom: DigitKeypad.heightIn(context) + ProgressForm.gapAboveKeypad,
-      ),
-      // The form's own glass panel is see-through, so back it with the page's
-      // color to look as it does on the page.
-      backgroundColor: EColors.background,
-      shape: const RoundedRectangleBorder(borderRadius: ELayout.borderRadiusLg),
-      elevation: 0,
-      child: SingleChildScrollView(
-        child: ProgressForm(
-          book: book,
-          eventToUpdate: eventToUpdate,
-          keepsKeypadUp: true,
-          onSaved: () => context.pop(),
+    return Semantics(
+      role: SemanticsRole.dialog,
+      scopesRoute: true,
+      explicitChildNodes: true,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: Material(
+          type: MaterialType.transparency,
+          child: ProgressForm(
+            book: book,
+            eventToUpdate: eventToUpdate,
+            keepsKeypadUp: true,
+            onSaved: () => context.pop(),
+          ),
         ),
       ),
     );

@@ -24,8 +24,8 @@ class const ProgressForm({
   required final LibraryBook book,
   final ProgressEvent? eventToUpdate,
 
-  /// Starts out typing and never puts the keypad away, for a dialog that is only
-  /// this form: the keypad has its one submit key.
+  /// Starts out typing, with the keypad always there right below the form, for a
+  /// dialog that is only this form: the keypad has its one submit key.
   final bool keepsKeypadUp = false,
   final VoidCallback? onSaved,
 
@@ -49,12 +49,6 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
   late DateTime? _pickedTimestamp = widget.eventToUpdate?.end;
   bool _isSaving = false;
   final _keypad = OverlayPortalController();
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.keepsKeypadUp) _keypad.show();
-  }
 
   /// Null only when the book has no formats.
   LibraryBookFormat? get _format {
@@ -125,22 +119,51 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
       return const Text('Add a format to this book to log progress.');
     }
     final ProgressEventFormat unit = _unitFor(format);
+    if (widget.keepsKeypadUp) return _panelOnKeypad(format, unit);
     return TapRegion(
       groupId: this,
-      onTapOutside: widget.keepsKeypadUp
-          ? null
-          : (_) => _fieldControllers.unfocus(),
-      // The root overlay, to cover the tab bar as a system keyboard would.
-      child: OverlayPortal.targetsRootOverlay(
+      onTapOutside: (_) => _fieldControllers.unfocus(),
+      child: OverlayPortal(
         controller: _keypad,
-        overlayChildBuilder: (_) => _keypadAtScreenBottom(format, unit),
-        child: ESurface(
-          kind: ESurfaceKind.panel,
-          padding: const EdgeInsets.all(ELayout.spaceLg),
-          selectable: false,
-          child: _fields(format, unit),
+        // The root overlay, to cover the tab bar as a system keyboard would.
+        overlayLocation: OverlayChildLocation.rootOverlay,
+        overlayChildBuilder: (_) => Align(
+          alignment: Alignment.bottomCenter,
+          child: TapRegion(groupId: this, child: _digitKeypad(format, unit)),
         ),
+        child: _panel(format, unit),
       ),
+    );
+  }
+
+  Widget _panelOnKeypad(LibraryBookFormat format, ProgressEventFormat unit) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceLg),
+            child: Material(
+              // The glass panel is see-through, so back it with the page's
+              // color to look as it does on the page.
+              color: EColors.background,
+              borderRadius: ELayout.borderRadiusLg,
+              child: _panel(format, unit),
+            ),
+          ),
+        ),
+        const SizedBox(height: ProgressForm.gapAboveKeypad),
+        _digitKeypad(format, unit),
+      ],
+    );
+  }
+
+  Widget _panel(LibraryBookFormat format, ProgressEventFormat unit) {
+    return ESurface(
+      kind: ESurfaceKind.panel,
+      padding: const EdgeInsets.all(ELayout.spaceLg),
+      selectable: false,
+      child: _fields(format, unit),
     );
   }
 
@@ -183,25 +206,16 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
     );
   }
 
-  Widget _keypadAtScreenBottom(
-    LibraryBookFormat format,
-    ProgressEventFormat unit,
-  ) {
+  Widget _digitKeypad(LibraryBookFormat format, ProgressEventFormat unit) {
     final LengthInputController input = _fieldControllers.forFormat(unit);
     final int? position = input.value;
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: TapRegion(
-        groupId: this,
-        child: DigitKeypad(
-          onDigitTyped: (digit) => setState(() => input.typeDigit(digit)),
-          onNextFieldRequested: input.focusNextField,
-          submitLabel: widget.eventToUpdate == null ? 'Log' : 'Save',
-          onSubmitted: position == null || _isSaving
-              ? null
-              : () => _save(format, unit, position),
-        ),
-      ),
+    return DigitKeypad(
+      onDigitTyped: (digit) => setState(() => input.typeDigit(digit)),
+      onNextFieldRequested: input.focusNextField,
+      submitLabel: widget.eventToUpdate == null ? 'Log' : 'Save',
+      onSubmitted: position == null || _isSaving
+          ? null
+          : () => _save(format, unit, position),
     );
   }
 
@@ -216,7 +230,7 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
 
   /// Keeps the keypad up when it already was, now typing in the new unit.
   void _switchUnit(ProgressEventFormat unit) {
-    final bool wasTyping = _keypad.isShowing;
+    final bool wasTyping = widget.keepsKeypadUp || _keypad.isShowing;
     setState(() => _pickedUnit = unit);
     if (wasTyping) _fieldControllers.forFormat(unit).focusFirstField();
   }
