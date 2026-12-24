@@ -6,8 +6,9 @@ import 'package:material_ui/material_ui.dart';
 /// gone quiet, captions the stretch without reading and the finish date it was
 /// heading for.
 ///
-/// The finish date sits above the plot, over the end of the projection. A
-/// chart with a [finish] needs [finishCaptionRoom] as its top padding.
+/// Finish dates sit above the plot, clear of its lines, each over the end of
+/// its own projection. A chart with a [finish] needs [finishCaptionRoom] as its
+/// top padding.
 class const ForecastAnnotation({
   required final DateTime today,
   required final double latestPercent,
@@ -22,8 +23,7 @@ class const ForecastAnnotation({
   @override
   void paint(Canvas canvas, EChartPlot plot) {
     _paintToday(canvas, plot);
-    _paintFinishAbovePlot(canvas, plot);
-    _paintForecastBeforeQuiet(canvas, plot);
+    _paintFinishDatesAbovePlot(canvas, plot);
     _paintQuiet(canvas, plot);
   }
 
@@ -40,94 +40,109 @@ class const ForecastAnnotation({
         paint,
       );
     }
-    _paintBesideToday(canvas, plot, [
-      _caption('today', EColors.textSecondary),
-      if (_quietCaption case final TextPainter caption
-          when caption.width > _quietWidth(plot))
-        caption,
-    ]);
+    final TextPainter caption = _caption('today', EColors.textSecondary);
+    caption.paint(
+      canvas,
+      Offset(
+        _leftBesideToday(plot, caption),
+        _fitsBelowProgress(plot, caption, lines: 2)
+            ? plot.bottom - caption.height - _captionGap
+            : plot.top + caption.height + _captionGap,
+      ),
+    );
   }
 
-  /// Stacks [captions] to the right of today's line, or to its left when the
-  /// plot ends too soon.
-  void _paintBesideToday(
-    Canvas canvas,
-    EChartPlot plot,
-    List<TextPainter> captions,
-  ) {
+  /// To the right of today's line, or to its left when the plot ends too soon.
+  double _leftBesideToday(EChartPlot plot, TextPainter caption) {
     final double todayX = plot.xForDate(today);
-    final double width = captions.map((caption) => caption.width).max;
-    final double height = captions.map((caption) => caption.height).sum;
-    final double left = todayX + _captionGap + width > plot.right
-        ? todayX - _captionGap - width
-        : todayX + _captionGap;
-    var top = _hasRoomBelowProgress(plot, captions.first)
-        ? plot.bottom - height - _captionGap
-        : plot.top + captions.first.height + _captionGap * 2;
-    for (final TextPainter caption in captions) {
-      caption.paint(canvas, Offset(left, top));
-      top += caption.height;
-    }
+    return todayX + _captionGap + caption.width <= plot.right
+        ? todayX + _captionGap
+        : todayX - _captionGap - caption.width;
   }
 
-  void _paintFinishAbovePlot(Canvas canvas, EChartPlot plot) {
+  void _paintFinishDatesAbovePlot(Canvas canvas, EChartPlot plot) {
     final DateTime? finishDate = finish;
     if (finishDate == null) return;
-    final TextPainter caption = _captionIn(
+    final TextPainter finishCaption = _captionIn(
       EText.label.medium.withColor(EColors.success),
       'Finish ${finishDate.monthDayCaption}',
     );
-    caption.paint(
+    final double finishLeft = plot.xForDate(finishDate) - finishCaption.width;
+    final double captionsBottom = plot.top - _captionGap / 2;
+    finishCaption.paint(
+      canvas,
+      Offset(finishLeft, captionsBottom - finishCaption.height),
+    );
+
+    final DateTime? earlierForecast = forecastBeforeQuiet;
+    if (earlierForecast == null) return;
+    final TextPainter earlierCaption = _caption(
+      'was ${earlierForecast.monthDayCaption}',
+      EColors.textTertiary,
+    );
+    final double centeredLeft =
+        plot.xForDate(earlierForecast) - earlierCaption.width / 2;
+    final double rightmostLeft =
+        finishLeft - _captionGap * 2 - earlierCaption.width;
+    earlierCaption.paint(
       canvas,
       Offset(
-        plot.xForDate(finishDate) - caption.width,
-        plot.top - caption.height - _captionGap / 2,
+        centeredLeft > rightmostLeft ? rightmostLeft : centeredLeft,
+        captionsBottom - earlierCaption.height,
       ),
     );
   }
 
-  void _paintForecastBeforeQuiet(Canvas canvas, EChartPlot plot) {
-    final DateTime? forecast = forecastBeforeQuiet;
-    if (forecast == null) return;
-    _paintCaption(
-      canvas,
-      plot,
-      _caption('was ${forecast.monthDayCaption}', EColors.textTertiary),
-      Offset(plot.xForDate(forecast) + _captionGap, plot.top + _captionGap),
-    );
-  }
-
-  /// Along the quiet stretch, when it is wide enough to hold the caption.
-  /// Otherwise the caption stands beside today's.
+  /// Under the quiet stretch when it is wide enough to hold the caption, else
+  /// under where the stretch meets today.
   void _paintQuiet(Canvas canvas, EChartPlot plot) {
     final DateTime? since = quietSince;
-    final TextPainter? caption = _quietCaption;
-    if (since == null || caption == null) return;
-    final double quietWidth = _quietWidth(plot);
-    if (caption.width > quietWidth) return;
+    final String? text = quietCaption;
+    if (since == null || text == null) return;
+    final TextPainter caption = _caption(text, EColors.warning);
+    final double sinceX = plot.xForDate(since);
+    final double quietWidth = plot.xForDate(today) - sinceX;
     final double lineY = plot.yForValue(latestPercent);
+
+    if (!_fitsBelowProgress(plot, caption, lines: 1)) {
+      // Top left, over today's caption: a book barely begun leaves that empty.
+      caption.paint(
+        canvas,
+        Offset(_leftBesideToday(plot, caption), plot.top + _captionGap / 2),
+      );
+      return;
+    }
+    if (caption.width <= quietWidth) {
+      caption.paint(
+        canvas,
+        Offset(sinceX + (quietWidth - caption.width) / 2, lineY + _captionGap),
+      );
+      return;
+    }
+    final double left = _leftBesideToday(plot, caption);
+    if (left > plot.xForDate(today)) {
+      // Right of today the projection only rises, so below the line is clear.
+      caption.paint(canvas, Offset(left, lineY + _captionGap));
+      return;
+    }
+    // Left of today the caption reaches back under the climb to the latest
+    // log. Taking that climb as straight says how far down it is clear.
+    final double climbDepthAtLeft =
+        (plot.bottom - lineY) * (sinceX - left) / (sinceX - plot.left);
+    final double lowestTop = plot.bottom - (caption.height + _captionGap) * 2;
+    final double clearTop = lineY + climbDepthAtLeft + _captionGap;
     caption.paint(
       canvas,
-      Offset(
-        plot.xForDate(since) + (quietWidth - caption.width) / 2,
-        _hasRoomBelowProgress(plot, caption)
-            ? lineY + _captionGap
-            : lineY - caption.height - _captionGap,
-      ),
+      Offset(left, clearTop > lowestTop ? lowestTop : clearTop),
     );
   }
 
-  double _quietWidth(EChartPlot plot) =>
-      plot.xForDate(today) - plot.xForDate(quietSince ?? today);
-
-  TextPainter? get _quietCaption => switch (quietCaption) {
-    null => null,
-    final String text => _caption(text, EColors.warning),
-  };
-
-  /// Room for the quiet caption and, beneath it, today's.
-  bool _hasRoomBelowProgress(EChartPlot plot, TextPainter caption) =>
-      plot.yForValue(latestPercent) + (caption.height + _captionGap) * 2 <
+  bool _fitsBelowProgress(
+    EChartPlot plot,
+    TextPainter caption, {
+    required int lines,
+  }) =>
+      plot.yForValue(latestPercent) + (caption.height + _captionGap) * lines <
       plot.bottom;
 
   TextPainter _caption(String text, Color color) =>
@@ -137,18 +152,4 @@ class const ForecastAnnotation({
     text: TextSpan(text: text, style: style.inChartFont),
     textDirection: TextDirection.ltr,
   )..layout();
-
-  /// Slides a caption left when it would run past the plot's right edge.
-  void _paintCaption(
-    Canvas canvas,
-    EChartPlot plot,
-    TextPainter caption,
-    Offset offset,
-  ) {
-    final double rightmost = plot.right - caption.width;
-    caption.paint(
-      canvas,
-      Offset(offset.dx > rightmost ? rightmost : offset.dx, offset.dy),
-    );
-  }
 }

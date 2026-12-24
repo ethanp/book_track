@@ -87,6 +87,11 @@ class _CoverZoomDialogState()
               child: IconButton(
                 tooltip: 'Close',
                 onPressed: () => Navigator.pop(context),
+                // A backing of its own, to show on a white cover too.
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.black.withValues(alpha: 0.6),
+                  foregroundColor: Colors.white,
+                ),
                 icon: const Icon(Icons.close),
               ),
             ),
