@@ -1,0 +1,101 @@
+import 'package:ethan_ui/ethan_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Digits three wide and four high, with the two corners beside 0 going to the
+/// next field and submitting. Takes the place of the system number pad, which
+/// has neither.
+///
+/// Its keys never take focus, so the field being typed in keeps it.
+class const DigitKeypad({
+  required final ValueChanged<int> onDigitTyped,
+  required final VoidCallback onNextFieldRequested,
+  required final String submitLabel,
+
+  /// Null while there is nothing to submit.
+  required final VoidCallback? onSubmitted,
+}) extends StatelessWidget {
+  static const _keyHeight = 52.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: EColors.surface,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.all(ELayout.spaceSm),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final firstDigit in const [1, 4, 7])
+                _keyRow([
+                  for (var column = 0; column < 3; column++)
+                    _digitKey(firstDigit + column),
+                ]),
+              _keyRow([_nextFieldKey(), _digitKey(0), _submitKey()]),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _keyRow(List<Widget> keys) =>
+      Row(children: [for (final Widget key in keys) Expanded(child: key)]);
+
+  Widget _digitKey(int digit) => _key(
+    onActivated: () => onDigitTyped(digit),
+    color: EColors.surfaceRaised,
+    child: Text('$digit', style: EText.headline.medium),
+  );
+
+  Widget _nextFieldKey() => _key(
+    onActivated: onNextFieldRequested,
+    color: EColors.surfaceInset,
+    child: const Icon(
+      Icons.keyboard_tab,
+      color: EColors.textSecondary,
+      semanticLabel: 'Next field',
+    ),
+  );
+
+  Widget _submitKey() => _key(
+    onActivated: onSubmitted,
+    color: onSubmitted == null ? EColors.surfaceInset : EColors.accent,
+    child: Text(
+      submitLabel,
+      style: EText.label.large.withColor(
+        onSubmitted == null ? EColors.textMuted : EColors.textPrimary,
+      ),
+    ),
+  );
+
+  Widget _key({
+    required VoidCallback? onActivated,
+    required Color color,
+    required Widget child,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.all(ELayout.spaceXs / 2),
+      child: Material(
+        color: color,
+        borderRadius: ELayout.borderRadiusSm,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          canRequestFocus: false,
+          onTap: onActivated == null
+              ? null
+              : () {
+                  HapticFeedback.selectionClick();
+                  onActivated();
+                },
+          child: SizedBox(
+            height: _keyHeight,
+            child: Center(child: child),
+          ),
+        ),
+      ),
+    );
+  }
+}

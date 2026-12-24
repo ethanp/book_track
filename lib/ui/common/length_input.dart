@@ -52,6 +52,67 @@ class LengthInputController({
   FocusNode get pagesFocus => _pagesFocus;
   FocusNode get percentFocus => _percentFocus;
 
+  static const _hoursDigits = 3;
+  static const _minutesDigits = 2;
+  static const _pagesDigits = 4;
+  static const _percentDigits = 3;
+
+  /// This mode's fields, in the order they are filled in.
+  late final List<_DigitField> _fields = switch (mode) {
+    LengthInputMode.audiobook => [
+      _DigitField(_hoursController, _hoursFocus, _hoursDigits),
+      _DigitField(_minutesController, _minutesFocus, _minutesDigits),
+    ],
+    LengthInputMode.pages => [
+      _DigitField(_pagesController, _pagesFocus, _pagesDigits),
+    ],
+    LengthInputMode.percent => [
+      _DigitField(_percentController, _percentFocus, _percentDigits),
+    ],
+  };
+
+  /// The field the keypad last typed in, until the keypad leaves it.
+  _DigitField? _fieldBeingTyped;
+
+  void unfocus() {
+    _fieldBeingTyped = null;
+    for (final _DigitField field in _fields) {
+      field.focus.unfocus();
+    }
+  }
+
+  void focusFirstField() => _fields.first.focusToTypeOver();
+
+  /// Goes to the field after the focused one, and from the last back to the
+  /// first. What is there is selected, so the next digit types over it.
+  void focusNextField() {
+    _fieldBeingTyped = null;
+    final int focusedIndex = _fields.indexWhere(
+      (field) => field.focus.hasFocus,
+    );
+    _fields[(focusedIndex + 1) % _fields.length].focusToTypeOver();
+  }
+
+  /// Types into the focused field, as a key on an in-app keypad. The first digit
+  /// after coming to a field replaces its number, and so does a digit that no
+  /// longer fits, since the keypad has no delete key.
+  void typeDigit(int digit) {
+    final _DigitField? focusedField = _fields
+        .where((field) => field.focus.hasFocus)
+        .firstOrNull;
+    if (focusedField == null) return;
+    final String typedSoFar = focusedField == _fieldBeingTyped
+        ? focusedField.text.text
+        : '';
+    _fieldBeingTyped = focusedField;
+    final bool fits = typedSoFar.length < focusedField.maxDigits;
+    final String number = fits ? '$typedSoFar$digit' : '$digit';
+    focusedField.text.value = TextEditingValue(
+      text: number,
+      selection: TextSelection.collapsed(offset: number.length),
+    );
+  }
+
   /// Sets the audiobook value (total minutes) by splitting into hours:minutes.
   void setMinutes(int totalMinutes) {
     _hoursController.text = totalMinutes.hours.toString();
@@ -143,6 +204,21 @@ class LengthInputController({
   }
 }
 
+/// One number box of a [LengthInputController].
+class const _DigitField(
+  final TextEditingController text,
+  final FocusNode focus,
+  final int maxDigits,
+) {
+  void focusToTypeOver() {
+    focus.requestFocus();
+    text.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: text.text.length,
+    );
+  }
+}
+
 /// Widget that renders length/duration input based on controller's mode.
 /// Shows hours:minutes for audiobooks, pages field, or percent field.
 class const LengthInput({
@@ -150,12 +226,10 @@ class const LengthInput({
   final bool autofocus = false,
   final bool showLabel = true,
   final VoidCallback? onChanged,
-}) extends StatelessWidget {
-  static const _hoursDigits = 3;
-  static const _minutesDigits = 2;
-  static const _pagesDigits = 4;
-  static const _percentDigits = 3;
 
+  /// Keeps the system keyboard away, for a form that shows its own keypad.
+  final bool hidesSystemKeyboard = false,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return switch (controller.mode) {
@@ -172,7 +246,7 @@ class const LengthInput({
         _digitField(
           controller: controller.hoursController,
           focusNode: controller.hoursFocus,
-          digitCount: _hoursDigits,
+          digitCount: LengthInputController._hoursDigits,
           suffix: 'hrs',
           autofocus: autofocus,
         ),
@@ -183,7 +257,7 @@ class const LengthInput({
         _digitField(
           controller: controller.minutesController,
           focusNode: controller.minutesFocus,
-          digitCount: _minutesDigits,
+          digitCount: LengthInputController._minutesDigits,
           suffix: 'min',
         ),
       ],
@@ -194,7 +268,7 @@ class const LengthInput({
     return _digitField(
       controller: controller.pagesController,
       focusNode: controller.pagesFocus,
-      digitCount: _pagesDigits,
+      digitCount: LengthInputController._pagesDigits,
       suffix: 'pages',
       autofocus: autofocus,
       showSuffix: showLabel,
@@ -205,7 +279,7 @@ class const LengthInput({
     return _digitField(
       controller: controller.percentController,
       focusNode: controller.percentFocus,
-      digitCount: _percentDigits,
+      digitCount: LengthInputController._percentDigits,
       suffix: '%',
       autofocus: autofocus,
       showSuffix: showLabel,
@@ -223,11 +297,17 @@ class const LengthInput({
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ETextField.forDigits(
-          count: digitCount,
+        ETextField(
+          digitCount: digitCount,
           controller: controller,
           focusNode: focusNode,
           autofocus: autofocus,
+          keyboardType: hidesSystemKeyboard
+              ? TextInputType.none
+              : TextInputType.number,
+          textAlign: TextAlign.center,
+          autocorrect: false,
+          enableSuggestions: false,
           onChanged: (_) => onChanged?.call(),
         ),
         if (showSuffix) ...[const SizedBox(width: 8), Text(suffix)],

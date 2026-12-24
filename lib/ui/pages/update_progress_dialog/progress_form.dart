@@ -2,6 +2,7 @@ import 'package:books/data_model.dart';
 import 'package:books/data_model/library_book_format.dart';
 import 'package:books/sync/library_providers.dart';
 import 'package:books/sync/library_repository.dart';
+import 'package:books/ui/common/digit_keypad.dart';
 import 'package:books/ui/common/length_input.dart';
 import 'package:books/ui/common/progress_event_date_caption.dart';
 import 'package:ethan_ui/ethan_ui.dart';
@@ -13,8 +14,9 @@ import 'update_format_selector.dart';
 
 const _log = ELogger('ProgressForm');
 
-/// Logs how far [book] has been read, or corrects [eventToUpdate], with its own
-/// submit button. After a new log it empties itself, ready for the next one.
+/// Logs how far [book] has been read, or corrects [eventToUpdate]. Focusing a
+/// field brings up a keypad at the bottom of the screen, whose last key submits.
+/// After a new log the form empties itself, ready for the next one.
 ///
 /// A new log is timed when it is submitted, unless another time was picked.
 class const ProgressForm({
@@ -35,6 +37,7 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
   late ProgressEventFormat? _pickedUnit = widget.eventToUpdate?.format;
   late DateTime? _pickedTimestamp = widget.eventToUpdate?.end;
   bool _isSaving = false;
+  final _keypad = OverlayPortalController();
 
   /// Null only when the book has no formats.
   LibraryBookFormat? get _format {
@@ -61,6 +64,9 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
       .firstOrNull
       ?.format;
 
+  void _showKeypadWhileTyping(bool isTyping) =>
+      isTyping ? _keypad.show() : _keypad.hide();
+
   @override
   void dispose() {
     _fieldControllers.dispose();
@@ -74,28 +80,49 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
       return const Text('Add a format to this book to log progress.');
     }
     final ProgressEventFormat unit = _unitFor(format);
+    return TapRegion(
+      groupId: this,
+      onTapOutside: (_) => _fieldControllers.unfocus(),
+      child: OverlayPortal(
+        controller: _keypad,
+        overlayChildBuilder: (_) => _keypadAtScreenBottom(format, unit),
+        child: _fields(format, unit),
+      ),
+    );
+  }
+
+  Widget _fields(LibraryBookFormat format, ProgressEventFormat unit) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.book.formats.length > 1) ...[
-          _formatPicker(format),
-          ELayout.vSpace.sm,
-        ],
         _spreadRow([
-          LengthInput(
-            controller: _fieldControllers.forFormat(unit),
-            autofocus: widget.autofocus,
-            onChanged: () => setState(() {}),
+          Text(
+            widget.eventToUpdate == null ? 'Log progress' : 'Edit log',
+            style: EText.cardTitle,
           ),
-          _submitButton(format, unit),
-        ]),
-        ELayout.vSpace.xs,
-        _spreadRow([
           UpdateFormatSelector(
             currentlySelectedFormat: unit,
-            onSelected: (selected) => setState(() => _pickedUnit = selected),
+            onSelected: _switchUnit,
             bookFormat: format,
+          ),
+        ]),
+        if (widget.book.formats.length > 1) ...[
+          ELayout.vSpace.xs,
+          _formatPicker(format),
+        ],
+        ELayout.vSpace.xs,
+        _spreadRow([
+          Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            onFocusChange: _showKeypadWhileTyping,
+            child: LengthInput(
+              controller: _fieldControllers.forFormat(unit),
+              autofocus: widget.autofocus,
+              hidesSystemKeyboard: true,
+              onChanged: () => setState(() {}),
+            ),
           ),
           _timestampButton(),
         ]),
@@ -103,7 +130,29 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
     );
   }
 
-  /// Ends of one row, or two lines when large text leaves no room for both.
+  Widget _keypadAtScreenBottom(
+    LibraryBookFormat format,
+    ProgressEventFormat unit,
+  ) {
+    final LengthInputController input = _fieldControllers.forFormat(unit);
+    final int? position = input.value;
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: TapRegion(
+        groupId: this,
+        child: DigitKeypad(
+          onDigitTyped: (digit) => setState(() => input.typeDigit(digit)),
+          onNextFieldRequested: input.focusNextField,
+          submitLabel: widget.eventToUpdate == null ? 'Log' : 'Save',
+          onSubmitted: position == null || _isSaving
+              ? null
+              : () => _save(format, unit, position),
+        ),
+      ),
+    );
+  }
+
+  /// Ends of one row, or two lines when there is no room for both.
   Widget _spreadRow(List<Widget> children) => Wrap(
     alignment: WrapAlignment.spaceBetween,
     crossAxisAlignment: WrapCrossAlignment.center,
@@ -111,6 +160,13 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
     runSpacing: ELayout.spaceXs,
     children: children,
   );
+
+  /// Keeps the keypad up when it already was, now typing in the new unit.
+  void _switchUnit(ProgressEventFormat unit) {
+    final bool wasTyping = _keypad.isShowing;
+    setState(() => _pickedUnit = unit);
+    if (wasTyping) _fieldControllers.forFormat(unit).focusFirstField();
+  }
 
   Widget _formatPicker(LibraryBookFormat selectedFormat) {
     return SegmentedButton<String>(
@@ -141,16 +197,6 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
       if (samePosition == null) return;
       _fieldControllers.fill(format.lengthProgressFormat, samePosition);
     });
-  }
-
-  Widget _submitButton(LibraryBookFormat format, ProgressEventFormat unit) {
-    final int? position = _fieldControllers.forFormat(unit).value;
-    return FilledButton(
-      onPressed: position == null || _isSaving
-          ? null
-          : () => _save(format, unit, position),
-      child: Text(widget.eventToUpdate == null ? 'Log' : 'Save'),
-    );
   }
 
   Widget _timestampButton() {
@@ -220,7 +266,7 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
   }
 
   void _emptyForNextLog() {
-    FocusScope.of(context).unfocus();
+    _fieldControllers.unfocus();
     setState(() {
       _fieldControllers.clear();
       _pickedTimestamp = null;
@@ -261,6 +307,12 @@ class _FieldControllers(ProgressEvent? eventToUpdate) {
     _minutes.clear();
     _pages.clear();
     _percent.clear();
+  }
+
+  void unfocus() {
+    _minutes.unfocus();
+    _pages.unfocus();
+    _percent.unfocus();
   }
 
   void dispose() {

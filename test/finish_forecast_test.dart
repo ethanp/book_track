@@ -7,8 +7,11 @@ import 'package:books/sync/library_providers.dart';
 import 'package:books/sync/library_repository.dart';
 import 'package:books/sync/progress_events_repository.dart';
 import 'package:books/ui/common/book_cover.dart';
+import 'package:books/ui/common/digit_keypad.dart';
 import 'package:books/ui/library_book_presentation.dart';
 import 'package:books/ui/pages/library_book/library_book_page.dart';
+import 'package:books/ui/pages/library_book/reading_so_far.dart';
+import 'package:books/ui/pages/update_progress_dialog/progress_form.dart';
 import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_ui/testing.dart';
@@ -98,48 +101,102 @@ void main() {
       expect(find.text('7.3 min/day, 12%/wk'), findsOneWidget);
     });
 
-    testWidgets('progress is logged from the page', (tester) async {
+    testWidgets('progress is logged from the keypad', (tester) async {
       final library = _RecordingLibrary();
       await _showBookPage(
         tester,
         _audiobook([(DateTime(2026, 10, 1), 30)]),
         library: library,
       );
-      final Finder logButton = find.widgetWithText(FilledButton, 'Log');
-      expect(tester.widget<FilledButton>(logButton).enabled, isFalse);
+      final Finder hours = find.byType(TextField).first;
+      final Finder minutes = find.byType(TextField).last;
+      String typedIn(Finder field) =>
+          tester.widget<TextField>(field).controller!.text;
+      Future<void> press(String key) async {
+        await tester.tap(
+          find.descendant(
+            of: find.byType(DigitKeypad),
+            matching: key == 'next'
+                ? find.byIcon(Icons.keyboard_tab)
+                : find.text(key),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
 
-      await tester.enterText(find.byType(TextField).first, '2');
-      await tester.enterText(find.byType(TextField).last, '15');
-      await tester.pump();
-      await tester.tap(logButton);
+      expect(find.byType(DigitKeypad), findsNothing);
+      await tester.tap(hours);
       await tester.pumpAndSettle();
+      expect(tester.testTextInput.setClientArgs?['inputType'], {
+        'name': 'TextInputType.none',
+        'signed': null,
+        'decimal': null,
+        'password': null,
+      });
+      await press('Log');
+      expect(library.progress.logged, isEmpty, reason: 'nothing typed yet');
 
-      expect(library.progress.logged, ['audio 135 minutes at null']);
-      expect(tester.widget<FilledButton>(logButton).enabled, isFalse);
+      await press('2');
+      await press('next');
+      await press('1');
+      await press('5');
+      expect(typedIn(minutes), '15');
+      await press('3');
+      expect(typedIn(minutes), '3', reason: 'a digit too many starts over');
+
+      await press('next');
+      await press('4');
+      expect(typedIn(hours), '4', reason: 'wrapped around, typed over the 2');
+      await press('Log');
+      expect(library.progress.logged, ['audio 243 minutes at null']);
+      expect(find.byType(DigitKeypad), findsNothing);
+      expect(typedIn(hours), isEmpty);
+
+      await tester.tap(minutes);
+      await tester.pumpAndSettle();
+      await press('9');
+      await press('Log');
+      expect(library.progress.logged.last, 'audio 9 minutes at null');
+
+      await tester.tap(hours);
+      await tester.pumpAndSettle();
+      await press('5');
+      await press('Log');
+      expect(library.progress.logged.last, 'audio 300 minutes at null');
+
+      await tester.tap(hours);
+      await tester.pumpAndSettle();
+      await press('1');
+      await press('2');
+      await press('next');
+      await press('7');
+      await tester.tap(hours);
+      await tester.pumpAndSettle();
+      await press('8');
+      expect(typedIn(hours), '8', reason: 'typed over after tapping back');
 
       await tester.tap(find.text('%'));
-      await tester.pump();
-      await tester.enterText(find.byType(TextField), '40');
-      await tester.pump();
-      await tester.tap(logButton);
       await tester.pumpAndSettle();
-
+      await press('4');
+      await press('0');
+      await press('Log');
       expect(library.progress.logged.last, 'audio 40 percent at null');
     });
 
-    testWidgets('the log button stays above the keyboard', (tester) async {
+    testWidgets('the keypad leaves the form in view and closes on a tap '
+        'elsewhere', (tester) async {
       await _showBookPage(tester, _audiobook([(DateTime(2026, 10, 1), 30)]));
-      const keyboardHeight = 336.0;
-      tester.view.viewInsets = FakeViewPadding(
-        bottom: keyboardHeight * tester.view.devicePixelRatio,
-      );
-      await tester.showKeyboard(find.byType(TextField).first);
+      await tester.tap(find.byType(TextField).first);
       await tester.pumpAndSettle();
 
       expect(
-        tester.getBottomLeft(find.widgetWithText(FilledButton, 'Log')).dy,
-        lessThan(932 - keyboardHeight),
+        tester.getRect(find.byType(ProgressForm)).bottom,
+        lessThan(tester.getRect(find.byType(DigitKeypad)).top),
       );
+
+      await tester.tapAt(tester.getCenter(find.byType(ReadingSoFar)));
+      await tester.pumpAndSettle();
+      expect(find.byType(DigitKeypad), findsNothing);
     });
 
     testWidgets('the top bar opens the details', (tester) async {

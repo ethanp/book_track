@@ -50,14 +50,7 @@ class const BookDetailButtons(final LibraryBook book) extends ConsumerWidget {
       kind: ESurfaceKind.panel,
       padding: const EdgeInsets.all(ELayout.spaceMd),
       selectable: false,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('Log progress', style: EText.cardTitle),
-          ELayout.vSpace.sm,
-          ProgressForm(book: book),
-        ],
-      ),
+      child: ProgressForm(book: book),
     );
   }
 

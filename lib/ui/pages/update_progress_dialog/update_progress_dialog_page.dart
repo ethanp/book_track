@@ -36,7 +36,6 @@ class const UpdateProgressDialogPage({
   Widget build(BuildContext context) {
     return AlertDialog(
       insetPadding: const EdgeInsets.all(ELayout.spaceLg),
-      title: Text(eventToUpdate == null ? 'Log progress' : 'Edit log'),
       content: SizedBox(
         width: double.maxFinite,
         child: SingleChildScrollView(
