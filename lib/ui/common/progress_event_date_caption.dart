@@ -7,12 +7,12 @@ extension ProgressEventDateCaption on DateTime {
   String get hourMinuteAmPm =>
       _ProgressEventDateFormats.hourMinuteAmPm.format(this);
 
-  String get slashMonthDayYearAtTime =>
-      _ProgressEventDateFormats.slashMonthDayYearAtTime.format(this);
+  String get slashMonthDayYearOverTime =>
+      _ProgressEventDateFormats.slashMonthDayYearOverTime.format(this);
 }
 
 abstract final class _ProgressEventDateFormats() {
   static final slashMonthDayYear = DateFormat('MM/dd/yy');
   static final hourMinuteAmPm = DateFormat('h:mma');
-  static final slashMonthDayYearAtTime = DateFormat('MM/dd/yy h:mma');
+  static final slashMonthDayYearOverTime = DateFormat('MM/dd/yy\nh:mma');
 }

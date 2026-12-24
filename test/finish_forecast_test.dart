@@ -186,10 +186,7 @@ void main() {
     testWidgets('the keypad comes up right under the fields, over the finish '
         'and abandon buttons', (tester) async {
       await _showBookPage(tester, _audiobook([(DateTime(2026, 10, 1), 30)]));
-      final Finder panel = find.ancestor(
-        of: find.byType(ProgressForm),
-        matching: find.byType(ESurface),
-      );
+      final Finder panel = find.byType(ProgressForm);
       for (final double scrolledBy in [0, 150]) {
         await tester.drag(
           find.byType(SingleChildScrollView).first,
@@ -253,6 +250,15 @@ void main() {
             .text,
         '2',
       );
+
+      final Rect keypad = tester.getRect(find.byType(DigitKeypad));
+      await tester.tapAt(keypad.topLeft + const Offset(4, 4));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit log'), findsOneWidget, reason: 'beside the keys');
+      await tester.tapAt(const Offset(200, 200));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit log'), findsNothing);
+      expect(find.byType(DigitKeypad), findsNothing);
     });
 
     testWidgets('the keypad covers a tab bar', (tester) async {

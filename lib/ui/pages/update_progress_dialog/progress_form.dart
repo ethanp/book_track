@@ -33,9 +33,6 @@ class const ProgressForm({
   /// room below its content for the form to scroll clear of it.
   final ValueChanged<bool>? onKeypadToggled,
 }) extends ConsumerStatefulWidget {
-  /// Around the form in its panel.
-  static const panelPadding = ELayout.spaceLg;
-
   /// Between the panel and the keypad, once typing starts.
   static const gapAboveKeypad = ELayout.spaceLg;
 
@@ -94,20 +91,19 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
     }
   }
 
-  /// Scrolls the page so that the form's panel sits just above the keypad.
+  /// Scrolls the page so that the form sits just above the keypad.
   void _scrollOntoKeypad() {
     if (!mounted) return;
     final ScrollPosition? page = Scrollable.maybeOf(context)?.position;
     if (page == null) return;
     final form = context.findRenderObject()! as RenderBox;
-    final double panelBottom =
+    final double formBottom =
         form.localToGlobal(Offset(0, form.size.height)).dy +
-        ProgressForm.panelPadding +
         ProgressForm.gapAboveKeypad;
     final double keypadTop =
         MediaQuery.sizeOf(context).height - DigitKeypad.heightIn(context);
     page.animateTo(
-      (page.pixels + panelBottom - keypadTop).clamp(
+      (page.pixels + formBottom - keypadTop).clamp(
         page.minScrollExtent,
         page.maxScrollExtent,
       ),
@@ -138,7 +134,12 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
       child: OverlayPortal.targetsRootOverlay(
         controller: _keypad,
         overlayChildBuilder: (_) => _keypadAtScreenBottom(format, unit),
-        child: _fields(format, unit),
+        child: ESurface(
+          kind: ESurfaceKind.panel,
+          padding: const EdgeInsets.all(ELayout.spaceLg),
+          selectable: false,
+          child: _fields(format, unit),
+        ),
       ),
     );
   }
@@ -258,7 +259,10 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
         padding: EdgeInsets.zero,
         minimumSize: const Size(0, 36),
       ),
-      child: Text(_pickedTimestamp?.slashMonthDayYearAtTime ?? 'Now'),
+      child: Text(
+        _pickedTimestamp?.slashMonthDayYearOverTime ?? 'Now',
+        textAlign: TextAlign.end,
+      ),
     );
   }
 

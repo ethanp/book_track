@@ -31,7 +31,7 @@ class const BookDetailButtons(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: switch (book.readingStatus) {
           ReadingStatus.reading => [
-            _progressForm(),
+            ProgressForm(book: book, onKeypadToggled: onKeypadToggled),
             const SizedBox(height: _gapUnderCard),
             Row(
               children: [
@@ -49,15 +49,6 @@ class const BookDetailButtons(
           ReadingStatus.finished => [_archive(context, ref)],
         },
       ),
-    );
-  }
-
-  Widget _progressForm() {
-    return ESurface(
-      kind: ESurfaceKind.panel,
-      padding: const EdgeInsets.all(ProgressForm.panelPadding),
-      selectable: false,
-      child: ProgressForm(book: book, onKeypadToggled: onKeypadToggled),
     );
   }
 

@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'progress_form.dart';
 
 /// [ProgressForm] in a dialog, for where the form is not already on the page:
-/// a swipe in the library, or correcting an earlier log.
+/// a swipe in the library, or correcting an earlier log. A tap outside cancels.
 class const UpdateProgressDialogPage({
   required final LibraryBook book,
   final ProgressEvent? eventToUpdate,
@@ -35,28 +35,24 @@ class const UpdateProgressDialogPage({
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return Dialog(
       alignment: Alignment.bottomCenter,
       insetPadding: const EdgeInsets.all(ELayout.spaceLg).copyWith(
         bottom: DigitKeypad.heightIn(context) + ProgressForm.gapAboveKeypad,
       ),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: SingleChildScrollView(
-          child: ProgressForm(
-            book: book,
-            eventToUpdate: eventToUpdate,
-            keepsKeypadUp: true,
-            onSaved: () => context.pop(),
-          ),
+      // The form's own glass panel is see-through, so back it with the page's
+      // color to look as it does on the page.
+      backgroundColor: EColors.background,
+      shape: const RoundedRectangleBorder(borderRadius: ELayout.borderRadiusLg),
+      elevation: 0,
+      child: SingleChildScrollView(
+        child: ProgressForm(
+          book: book,
+          eventToUpdate: eventToUpdate,
+          keepsKeypadUp: true,
+          onSaved: () => context.pop(),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-      ],
     );
   }
 }
