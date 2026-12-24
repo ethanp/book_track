@@ -11,6 +11,7 @@ import 'package:books/ui/common/digit_keypad.dart';
 import 'package:books/ui/library_book_presentation.dart';
 import 'package:books/ui/pages/library_book/library_book_page.dart';
 import 'package:books/ui/pages/update_progress_dialog/progress_form.dart';
+import 'package:books/ui/pages/update_progress_dialog/update_progress_dialog_page.dart';
 import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_ui/testing.dart';
@@ -39,7 +40,7 @@ void main() {
         expect(book.finishForecastWhenLastRead?.sameDate(2026, 9, 25), isTrue);
         expect(book.averageReadingPace?.eta?.sameDate(2027, 2, 10), isTrue);
         expect(book.hasGoneQuiet, isTrue);
-        expect(book.lastReadCaption, '7 weeks ago');
+        expect(book.lastReadCaption, '7w ago');
       });
     });
 
@@ -93,7 +94,7 @@ void main() {
 
       expect(
         find.text(
-          'Started ${DateTime(2026, 10, 1).monthDayCaption}, read 2 days ago',
+          'Started ${DateTime(2026, 10, 1).monthDayCaption}, read 2d ago',
         ),
         findsOneWidget,
       );
@@ -212,6 +213,82 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(DigitKeypad), findsNothing);
       }
+    });
+
+    testWidgets('an old entry can be saved after tapping beside its fields', (
+      tester,
+    ) async {
+      await _showBookPage(tester, _audiobook([(DateTime(2026, 10, 1), 30)]));
+      await tester.ensureVisible(find.byIcon(Icons.edit).last);
+      await tester.tap(find.byIcon(Icons.edit).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Edit log'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(UpdateProgressDialogPage),
+          matching: find.textContaining('12:00AM'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Save'), findsOneWidget);
+      await tester.tap(
+        find.descendant(of: find.byType(DigitKeypad), matching: find.text('2')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TextField>(
+              find
+                  .descendant(
+                    of: find.byType(UpdateProgressDialogPage),
+                    matching: find.byType(TextField),
+                  )
+                  .first,
+            )
+            .controller!
+            .text,
+        '2',
+      );
+    });
+
+    testWidgets('the keypad covers a tab bar', (tester) async {
+      EScreenFixture.ethansIphone.apply(tester);
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: ETheme.material3Dark,
+            home: EScaffoldShell(
+              bottomBar: const SizedBox(height: 90, child: Text('Library')),
+              body: Navigator(
+                onGenerateRoute: (_) => MaterialPageRoute<void>(
+                  builder: (_) => Center(
+                    child: ProgressForm(
+                      book: _audiobook([(DateTime(2026, 10, 1), 30)]),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TextField).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Library').hitTestable(), findsNothing);
+      expect(
+        tester.getRect(find.byType(DigitKeypad)).bottom,
+        tester.getRect(find.byType(MaterialApp)).bottom,
+      );
+      expect(
+        tester.getRect(find.byIcon(Icons.keyboard_tab)).bottom,
+        greaterThan(tester.getRect(find.text('Library')).top),
+      );
+      debugDefaultTargetPlatformOverride = null;
     });
 
     testWidgets('the top bar opens the details', (tester) async {

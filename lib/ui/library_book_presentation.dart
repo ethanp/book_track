@@ -25,7 +25,7 @@ extension LibraryBookPresentation on LibraryBook {
     null => 'never',
     0 => 'today',
     1 => 'yesterday',
-    final int days when days < LibraryBook.quietAfterDays => '$days days ago',
-    final int days => '${days ~/ 7} weeks ago',
+    final int days when days < LibraryBook.quietAfterDays => '${days}d ago',
+    final int days => '${days ~/ 7}w ago',
   };
 }

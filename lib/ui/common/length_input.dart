@@ -93,14 +93,15 @@ class LengthInputController({
     _fields[(focusedIndex + 1) % _fields.length].focusToTypeOver();
   }
 
-  /// Types into the focused field, as a key on an in-app keypad. The first digit
+  /// Types into the focused field, or the first one when none is focused, as a
+  /// key on an in-app keypad. The first digit
   /// after coming to a field replaces its number, and so does a digit that no
   /// longer fits, since the keypad has no delete key.
   void typeDigit(int digit) {
-    final _DigitField? focusedField = _fields
-        .where((field) => field.focus.hasFocus)
-        .firstOrNull;
-    if (focusedField == null) return;
+    final _DigitField focusedField = _fields.firstWhere(
+      (field) => field.focus.hasFocus,
+      orElse: () => _fields.first..focusToTypeOver(),
+    );
     final String typedSoFar = focusedField == _fieldBeingTyped
         ? focusedField.text.text
         : '';

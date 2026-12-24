@@ -46,7 +46,7 @@ class const UpdateProgressDialogPage({
           child: ProgressForm(
             book: book,
             eventToUpdate: eventToUpdate,
-            autofocus: true,
+            keepsKeypadUp: true,
             onSaved: () => context.pop(),
           ),
         ),

@@ -15,14 +15,18 @@ import 'update_format_selector.dart';
 const _log = ELogger('ProgressForm');
 
 /// Logs how far [book] has been read, or corrects [eventToUpdate]. Focusing a
-/// field brings up a keypad at the bottom of the screen, whose last key submits.
+/// field brings up a keypad over the bottom of the screen, whose last key
+/// submits.
 /// After a new log the form empties itself, ready for the next one.
 ///
 /// A new log is timed when it is submitted, unless another time was picked.
 class const ProgressForm({
   required final LibraryBook book,
   final ProgressEvent? eventToUpdate,
-  final bool autofocus = false,
+
+  /// Starts out typing and never puts the keypad away, for a dialog that is only
+  /// this form: the keypad has its one submit key.
+  final bool keepsKeypadUp = false,
   final VoidCallback? onSaved,
 
   /// Called with whether the keypad is now up, so that a scrolling page can make
@@ -48,6 +52,12 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
   late DateTime? _pickedTimestamp = widget.eventToUpdate?.end;
   bool _isSaving = false;
   final _keypad = OverlayPortalController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.keepsKeypadUp) _keypad.show();
+  }
 
   /// Null only when the book has no formats.
   LibraryBookFormat? get _format {
@@ -75,6 +85,7 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
       ?.format;
 
   void _showKeypadWhileTyping(bool isTyping) {
+    if (widget.keepsKeypadUp) return;
     isTyping ? _keypad.show() : _keypad.hide();
     widget.onKeypadToggled?.call(isTyping);
     if (isTyping) {
@@ -120,8 +131,11 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
     final ProgressEventFormat unit = _unitFor(format);
     return TapRegion(
       groupId: this,
-      onTapOutside: (_) => _fieldControllers.unfocus(),
-      child: OverlayPortal(
+      onTapOutside: widget.keepsKeypadUp
+          ? null
+          : (_) => _fieldControllers.unfocus(),
+      // The root overlay, to cover the tab bar as a system keyboard would.
+      child: OverlayPortal.targetsRootOverlay(
         controller: _keypad,
         overlayChildBuilder: (_) => _keypadAtScreenBottom(format, unit),
         child: _fields(format, unit),
@@ -157,7 +171,7 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
             onFocusChange: _showKeypadWhileTyping,
             child: LengthInput(
               controller: _fieldControllers.forFormat(unit),
-              autofocus: widget.autofocus,
+              autofocus: widget.keepsKeypadUp,
               hidesSystemKeyboard: true,
               onChanged: () => setState(() {}),
             ),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,9 +29,14 @@ class const DigitKeypad({
       color: EColors.surface,
       child: SizedBox(
         height: heightIn(context),
-        child: SafeArea(
-          top: false,
-          minimum: const EdgeInsets.all(ELayout.spaceLg),
+        child: Padding(
+          // Not SafeArea: its inset includes the tab bar, which this covers.
+          padding: const EdgeInsets.all(ELayout.spaceLg).copyWith(
+            bottom: math.max(
+              ELayout.spaceLg,
+              MediaQuery.viewPaddingOf(context).bottom,
+            ),
+          ),
           child: Column(
             spacing: _keyGap,
             children: [
