@@ -209,13 +209,17 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
   Widget _digitKeypad(LibraryBookFormat format, ProgressEventFormat unit) {
     final LengthInputController input = _fieldControllers.forFormat(unit);
     final int? position = input.value;
-    return DigitKeypad(
-      onDigitTyped: (digit) => setState(() => input.typeDigit(digit)),
-      onNextFieldRequested: input.focusNextField,
-      submitLabel: widget.eventToUpdate == null ? 'Log' : 'Save',
-      onSubmitted: position == null || _isSaving
-          ? null
-          : () => _save(format, unit, position),
+    return ListenableBuilder(
+      listenable: input.focusChanges,
+      builder: (_, _) => DigitKeypad(
+        onDigitTyped: (digit) => setState(() => input.typeDigit(digit)),
+        onBackspaced: () => setState(input.backspace),
+        onNextFieldRequested: input.hasNextField ? input.focusNextField : null,
+        submitLabel: widget.eventToUpdate == null ? 'Log' : 'Save',
+        onSubmitted: position == null || _isSaving
+            ? null
+            : () => _save(format, unit, position),
+      ),
     );
   }
 

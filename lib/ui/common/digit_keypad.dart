@@ -4,14 +4,17 @@ import 'package:ethan_ui/ethan_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Digits three wide and four high, with the two corners beside 0 going to the
-/// next field and submitting. Takes the place of the system number pad, which
-/// has neither.
+/// Digits three wide and four high. Beside 0 are backspace and, on the right,
+/// one key that goes to the next field while there is one, and then submits.
+/// Takes the place of the system number pad, which cannot do either of those.
 ///
 /// Its keys never take focus, so the field being typed in keeps it.
 class const DigitKeypad({
   required final ValueChanged<int> onDigitTyped,
-  required final VoidCallback onNextFieldRequested,
+  required final VoidCallback onBackspaced,
+
+  /// Null in the last field, where the submit key takes its place.
+  required final VoidCallback? onNextFieldRequested,
   required final String submitLabel,
 
   /// Null while there is nothing to submit.
@@ -45,7 +48,11 @@ class const DigitKeypad({
                   for (var column = 0; column < 3; column++)
                     _digitKey(firstDigit + column),
                 ]),
-              _keyRow([_nextFieldKey(), _digitKey(0), _submitKey()]),
+              _keyRow([
+                _backspaceKey(),
+                _digitKey(0),
+                onNextFieldRequested == null ? _submitKey() : _nextFieldKey(),
+              ]),
             ],
           ),
         ),
@@ -65,6 +72,16 @@ class const DigitKeypad({
     onActivated: () => onDigitTyped(digit),
     color: EColors.surfaceRaised,
     child: Text('$digit', style: EText.headline.medium),
+  );
+
+  Widget _backspaceKey() => _key(
+    onActivated: onBackspaced,
+    color: EColors.surfaceInset,
+    child: const Icon(
+      Icons.backspace_outlined,
+      color: EColors.textSecondary,
+      semanticLabel: 'Backspace',
+    ),
   );
 
   Widget _nextFieldKey() => _key(

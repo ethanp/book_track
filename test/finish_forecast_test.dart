@@ -116,9 +116,11 @@ void main() {
         await tester.tap(
           find.descendant(
             of: find.byType(DigitKeypad),
-            matching: key == 'next'
-                ? find.byIcon(Icons.keyboard_tab)
-                : find.text(key),
+            matching: switch (key) {
+              'next' => find.byIcon(Icons.keyboard_tab),
+              'backspace' => find.byIcon(Icons.backspace_outlined),
+              _ => find.text(key),
+            },
           ),
         );
         await tester.pumpAndSettle();
@@ -133,20 +135,28 @@ void main() {
         'decimal': null,
         'password': null,
       });
-      await press('Log');
-      expect(library.progress.logged, isEmpty, reason: 'nothing typed yet');
-
+      expect(find.text('Log'), findsNothing, reason: 'minutes come first');
       await press('2');
       await press('next');
+      expect(find.byIcon(Icons.keyboard_tab), findsNothing);
       await press('1');
       await press('5');
-      expect(typedIn(minutes), '15');
       await press('3');
-      expect(typedIn(minutes), '3', reason: 'a digit too many starts over');
+      expect(typedIn(minutes), '15', reason: 'a third digit does not fit');
+      await press('backspace');
+      await press('0');
+      expect(typedIn(minutes), '10');
 
-      await press('next');
+      await press('backspace');
+      await press('backspace');
+      expect(typedIn(minutes), isEmpty);
+      await press('backspace');
+      expect(typedIn(hours), '2');
+      await press('backspace');
+      expect(typedIn(hours), isEmpty, reason: 'went back to the hours');
       await press('4');
-      expect(typedIn(hours), '4', reason: 'wrapped around, typed over the 2');
+      await press('next');
+      await press('3');
       await press('Log');
       expect(library.progress.logged, ['audio 243 minutes at null']);
       expect(find.byType(DigitKeypad), findsNothing);
@@ -154,6 +164,8 @@ void main() {
 
       await tester.tap(minutes);
       await tester.pumpAndSettle();
+      await press('Log');
+      expect(library.progress.logged, hasLength(1), reason: 'nothing typed');
       await press('9');
       await press('Log');
       expect(library.progress.logged.last, 'audio 9 minutes at null');
@@ -161,6 +173,7 @@ void main() {
       await tester.tap(hours);
       await tester.pumpAndSettle();
       await press('5');
+      await press('next');
       await press('Log');
       expect(library.progress.logged.last, 'audio 300 minutes at null');
 
@@ -169,7 +182,6 @@ void main() {
       await press('1');
       await press('2');
       await press('next');
-      await press('7');
       await tester.tap(hours);
       await tester.pumpAndSettle();
       await press('8');
@@ -231,7 +243,7 @@ void main() {
       await tester.tap(find.text('Cancel').last);
       await tester.pumpAndSettle();
 
-      expect(find.text('Save'), findsOneWidget);
+      expect(find.byType(DigitKeypad), findsOneWidget);
       await tester.tap(
         find.descendant(of: find.byType(DigitKeypad), matching: find.text('2')),
       );
@@ -250,6 +262,10 @@ void main() {
             .text,
         '2',
       );
+
+      await tester.tap(find.byIcon(Icons.keyboard_tab));
+      await tester.pumpAndSettle();
+      expect(find.text('Save'), findsOneWidget);
 
       final Rect keypad = tester.getRect(find.byType(DigitKeypad));
       await tester.tapAt(keypad.topLeft + const Offset(4, 4));
@@ -332,7 +348,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.edit).last);
       await tester.pumpAndSettle();
       expect(find.semantics.byLabel('Edit log'), findsOne);
-      expect(find.semantics.byLabel('Save'), findsOne);
+      expect(find.semantics.byLabel('Next field'), findsOne);
       expect(find.semantics.byLabel('7'), findsOne);
 
       await tester.tapAt(const Offset(200, 200));
@@ -341,7 +357,7 @@ void main() {
 
       await tester.tap(find.byType(TextField).first);
       await tester.pumpAndSettle();
-      expect(find.semantics.byLabel('Log'), findsOne);
+      expect(find.semantics.byLabel('Backspace'), findsOne);
       semantics.dispose();
     });
 

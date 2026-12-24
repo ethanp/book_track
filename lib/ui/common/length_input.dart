@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -83,35 +85,61 @@ class LengthInputController({
 
   void focusFirstField() => _fields.first.focusToTypeOver();
 
-  /// Goes to the field after the focused one, and from the last back to the
-  /// first. What is there is selected, so the next digit types over it.
+  /// Fires when another field, or none, gets the focus.
+  late final Listenable focusChanges = Listenable.merge([
+    for (final _DigitField field in _fields) field.focus,
+  ]);
+
+  /// The first field when none is focused.
+  int get _focusedIndex =>
+      math.max(0, _fields.indexWhere((field) => field.focus.hasFocus));
+
+  bool get hasNextField => _focusedIndex < _fields.length - 1;
+
+  /// Goes to the field after the focused one; only while [hasNextField]. What is
+  /// there is selected, as the next digit replaces it.
   void focusNextField() {
     _fieldBeingTyped = null;
-    final int focusedIndex = _fields.indexWhere(
-      (field) => field.focus.hasFocus,
-    );
-    _fields[(focusedIndex + 1) % _fields.length].focusToTypeOver();
+    _fields[_focusedIndex + 1].focusToTypeOver();
   }
 
   /// Types into the focused field, or the first one when none is focused, as a
-  /// key on an in-app keypad. The first digit
-  /// after coming to a field replaces its number, and so does a digit that no
-  /// longer fits, since the keypad has no delete key.
+  /// key on an in-app keypad. The first digit after coming to a field replaces
+  /// its number. A digit that does not fit is ignored.
   void typeDigit(int digit) {
-    final _DigitField focusedField = _fields.firstWhere(
-      (field) => field.focus.hasFocus,
-      orElse: () => _fields.first..focusToTypeOver(),
+    final _DigitField field = _focusedOrFirstField();
+    final String typedSoFar = field == _fieldBeingTyped ? field.text.text : '';
+    if (typedSoFar.length == field.maxDigits) return;
+    _fieldBeingTyped = field;
+    field.showTyped('$typedSoFar$digit');
+  }
+
+  /// Deletes the last digit of the focused field, or all of it while it is
+  /// selected. In an empty field, goes back to the end of the one before.
+  void backspace() {
+    final int fieldIndex = _focusedIndex;
+    _DigitField field = _focusedOrFirstField();
+    if (field.text.text.isEmpty) {
+      if (fieldIndex == 0) return;
+      field = _fields[fieldIndex - 1]..focus.requestFocus();
+      _fieldBeingTyped = field;
+      field.showTyped(field.text.text);
+      return;
+    }
+    _fieldBeingTyped = field;
+    final TextSelection selection = field.text.selection;
+    final bool isSelected = selection.isValid && !selection.isCollapsed;
+    field.showTyped(
+      isSelected
+          ? ''
+          : field.text.text.substring(0, field.text.text.length - 1),
     );
-    final String typedSoFar = focusedField == _fieldBeingTyped
-        ? focusedField.text.text
-        : '';
-    _fieldBeingTyped = focusedField;
-    final bool fits = typedSoFar.length < focusedField.maxDigits;
-    final String number = fits ? '$typedSoFar$digit' : '$digit';
-    focusedField.text.value = TextEditingValue(
-      text: number,
-      selection: TextSelection.collapsed(offset: number.length),
-    );
+  }
+
+  _DigitField _focusedOrFirstField() {
+    final _DigitField field = _fields[_focusedIndex];
+    if (!field.focus.hasFocus) field.focusToTypeOver();
+    return field;
   }
 
   /// Sets the audiobook value (total minutes) by splitting into hours:minutes.
@@ -218,6 +246,11 @@ class const _DigitField(
       extentOffset: text.text.length,
     );
   }
+
+  void showTyped(String digits) => text.value = TextEditingValue(
+    text: digits,
+    selection: TextSelection.collapsed(offset: digits.length),
+  );
 }
 
 /// Widget that renders length/duration input based on controller's mode.
