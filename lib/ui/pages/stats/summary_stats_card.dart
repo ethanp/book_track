@@ -15,40 +15,21 @@ class const SummaryStatsCard({
   }
 
   Widget _card(SummaryStats stats) {
-    return ECard(
-      padding: EdgeInsets.zero,
+    return EPanel(
+      title: 'Your reading stats',
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _title(),
           _statusRow(stats),
           _totalsRow(stats),
-          ELayout.vSpace.lg,
         ],
-      ),
-    );
-  }
-
-  Widget _title() {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Padding(
-        padding: const EdgeInsets.only(
-          top: ELayout.spaceLg,
-          bottom: ELayout.spaceLg,
-          left: ELayout.spaceLg,
-        ),
-        child: Text('Your reading stats', style: EText.sectionTitle),
       ),
     );
   }
 
   Widget _statusRow(SummaryStats stats) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: ELayout.spaceLg,
-        vertical: ELayout.spaceSm,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: ELayout.spaceSm),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: ReadingStatus.values.mapL(
@@ -63,10 +44,7 @@ class const SummaryStatsCard({
 
   Widget _totalsRow(SummaryStats stats) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: ELayout.spaceLg,
-        vertical: ELayout.spaceSm,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: ELayout.spaceSm),
       child: Row(
         children: [
           Expanded(

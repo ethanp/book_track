@@ -28,61 +28,42 @@ class _ActivityCalendarCardState() extends State<ActivityCalendarCard> {
   }
 
   Widget _card(ReadingActivityData data) {
-    return ECard(
-      padding: EdgeInsets.zero,
+    return EPanel(
+      title: 'Reading activity',
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _titleRow(),
+          _viewSwitch(),
+          ELayout.vSpace.sm,
           if (_showCharts)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceMd),
-              child: ECalendarCharts(
-                dailyMeasures: LibraryProgressCalendar.allTimeDailyMeasures(
-                  activityByDay: data.activityByDay,
-                  today: DateTime.now().startOfDay,
-                  periodCutoff: widget.periodCutoff,
-                ),
-                measureTitle: 'library-progress points',
-                formatMeasure: (quantity) => '${quantity.round()}pp',
-              ),
-            )
-          else
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceMd),
-              child: CalendarHeatmap(
+            ECalendarCharts(
+              dailyMeasures: LibraryProgressCalendar.allTimeDailyMeasures(
                 activityByDay: data.activityByDay,
-                books: widget.books,
+                today: DateTime.now().startOfDay,
                 periodCutoff: widget.periodCutoff,
               ),
+              measureTitle: 'library-progress points',
+              formatMeasure: (quantity) => '${quantity.round()}pp',
+            )
+          else
+            CalendarHeatmap(
+              activityByDay: data.activityByDay,
+              books: widget.books,
+              periodCutoff: widget.periodCutoff,
             ),
           ELayout.vSpace.md,
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceMd),
-            child: EHeatmapLegend(
-              scale: LibraryProgressCalendar.scaleFor(
-                data.activityByDay.values,
-              ),
-            ),
+          EHeatmapLegend(
+            scale: LibraryProgressCalendar.scaleFor(data.activityByDay.values),
           ),
-          ELayout.vSpace.lg,
         ],
       ),
     );
   }
 
-  Widget _titleRow() {
-    return Padding(
-      padding: const EdgeInsets.only(
-        top: ELayout.spaceLg,
-        bottom: ELayout.spaceMd,
-        left: ELayout.spaceLg,
-        right: ELayout.spaceMd,
-      ),
-      child: Row(
-        children: [
-          Expanded(child: Text('Reading activity', style: EText.sectionTitle)),
-          SegmentedButton<bool>(
+  Widget _viewSwitch() {
+    return Align(
+      alignment: Alignment.centerRight,
+      child: SegmentedButton<bool>(
             segments: const [
               ButtonSegment(value: false, label: Text('Grid')),
               ButtonSegment(value: true, label: Text('Charts')),
@@ -92,8 +73,6 @@ class _ActivityCalendarCardState() extends State<ActivityCalendarCard> {
               setState(() => _showCharts = selected.single);
             },
           ),
-        ],
-      ),
     );
   }
 }

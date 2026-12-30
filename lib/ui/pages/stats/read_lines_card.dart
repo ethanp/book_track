@@ -9,34 +9,18 @@ class const ReadLinesCard({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return ECard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [_header(), _chart()],
-      ),
-    );
-  }
-
-  Widget _header() {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Padding(
-        padding: const EdgeInsets.only(
-          top: ELayout.spaceLg,
-          bottom: ELayout.spaceXl,
-          left: ELayout.spaceLg,
-        ),
-        child: Text('Read lines', style: EText.sectionTitle),
-      ),
-    );
+    return EPanel(title: 'Read lines', child: _chart());
   }
 
   Widget _chart() {
     return SizedBox(
       height: BooksProgressChart.height,
       child: Padding(
-        padding: const EdgeInsets.only(left: 18, right: 35, top: 8, bottom: 14),
+        padding: const EdgeInsets.only(
+          left: ELayout.spaceSm,
+          right: ELayout.spaceLg,
+          top: ELayout.spaceSm,
+        ),
         child: BooksProgressChart(books: books, periodCutoff: periodCutoff),
       ),
     );

@@ -21,33 +21,16 @@ class const FormatBreakdownCard({
         )
         .toList();
 
-    return ECard(
-      padding: EdgeInsets.zero,
+    return EPanel(
+      title: 'Reading by format',
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _title(),
-          ELayout.vSpace.sm,
           if (booksInPeriod.isEmpty)
             _emptyState()
           else
             _chartContent(booksInPeriod),
-          ELayout.vSpace.lg,
         ],
-      ),
-    );
-  }
-
-  Widget _title() {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Padding(
-        padding: const EdgeInsets.only(
-          top: ELayout.spaceLg,
-          bottom: ELayout.spaceMd,
-          left: ELayout.spaceLg,
-        ),
-        child: Text('Reading by format', style: EText.sectionTitle),
       ),
     );
   }

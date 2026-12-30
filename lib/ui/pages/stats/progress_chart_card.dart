@@ -12,22 +12,11 @@ class const ProgressChartCard({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return ECard(
-      padding: EdgeInsets.zero,
+    return EPanel(
+      title: 'Reading progress',
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Padding(
-              padding: const EdgeInsets.only(
-                top: ELayout.spaceLg,
-                bottom: ELayout.spaceMd,
-                left: ELayout.spaceLg,
-              ),
-              child: Text('Reading progress', style: EText.sectionTitle),
-            ),
-          ),
           _chartAndCaptionPanel(
             'Rolling average',
             RollingAverageChart(books: books, periodCutoff: period.cutoffDate),
@@ -43,12 +32,7 @@ class const ProgressChartCard({
 
   Widget _chartAndCaptionPanel(String label, Widget chart) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(
-        ELayout.spaceMd,
-        0,
-        ELayout.spaceMd,
-        ELayout.spaceMd,
-      ),
+      margin: const EdgeInsets.only(bottom: ELayout.spaceSm),
       padding: const EdgeInsets.only(top: ELayout.spaceSm),
       decoration: BoxDecoration(
         color: EColors.surfaceInset,

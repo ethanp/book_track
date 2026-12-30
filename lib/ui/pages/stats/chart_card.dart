@@ -7,28 +7,17 @@ class const ChartCard({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return ECard(
-      padding: EdgeInsets.zero,
+    return EPanel(
+      title: title,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Padding(
-              padding: const EdgeInsets.only(
-                top: ELayout.spaceLg,
-                bottom: ELayout.spaceXl,
-                left: ELayout.spaceLg,
-              ),
-              child: Text(title, style: EText.sectionTitle),
-            ),
-          ),
           SizedBox(
             height: 300,
             child: Padding(
               padding: const EdgeInsets.only(
-                left: 18,
-                right: 35,
+                left: ELayout.spaceSm,
+                right: ELayout.spaceLg,
                 top: ELayout.spaceSm,
                 bottom: 14,
               ),

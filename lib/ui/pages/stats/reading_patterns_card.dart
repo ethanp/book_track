@@ -15,27 +15,19 @@ class const ReadingPatternsCard({
   }
 
   Widget _card(_ReadingPatternsData data) {
-    return ECard(
-      padding: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(ELayout.spaceLg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: ELayout.spaceSm),
-              child: Text('Reading patterns', style: EText.sectionTitle),
-            ),
-            ELayout.vSpace.lg,
+    return EPanel(
+      title: 'Reading patterns',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
             Text('Most active days (by progress)', style: EText.cardTitle),
             ELayout.vSpace.sm,
             if (data.activityByDayOfWeek.isEmpty)
               _emptyState()
             else
               DayOfWeekChart(activityByDay: data.activityByDayOfWeek),
-          ],
-        ),
+        ],
       ),
     );
   }

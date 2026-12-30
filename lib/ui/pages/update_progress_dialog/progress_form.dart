@@ -144,10 +144,10 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: ELayout.spaceLg),
             child: Material(
-              // The glass panel is see-through, so back it with the page's
+              // The outlined panel has no fill, so back it with the page's
               // color to look as it does on the page.
               color: EColors.background,
-              borderRadius: ELayout.borderRadiusLg,
+              borderRadius: ELayout.borderRadius(ESurface.outlineRadius),
               child: _panel(format, unit),
             ),
           ),
