@@ -2,7 +2,6 @@ import 'package:books/data_model.dart';
 import 'package:books/data_model/library_book_format.dart';
 import 'package:books/sync/library_providers.dart';
 import 'package:books/sync/library_repository.dart';
-import 'package:books/ui/common/confirmation_dialog.dart';
 import 'package:books/ui/pages/update_progress_dialog/progress_form.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
@@ -94,22 +93,28 @@ class const BookDetailButtons(
     final String actionName = book.archived ? 'unarchive' : 'archive';
     return _secondary(
       actionName.capitalize,
-      () => ConfirmationDialog.show(
-        context: context,
-        title: '${actionName.capitalize} Book',
-        text:
-            'Are you sure you want to $actionName '
-            '"${book.book.title}" from your library?',
-        actionName: actionName,
-        onConfirm: () async {
-          final LibraryRepository library = await ref.read(
-            libraryRepositoryProvider.future,
-          );
-          await library.archive(book);
-          if (context.mounted) context.pop();
-        },
-      ),
+      () => _confirmAndArchive(context, ref, actionName),
     );
+  }
+
+  Future<void> _confirmAndArchive(
+    BuildContext context,
+    WidgetRef ref,
+    String actionName,
+  ) async {
+    final Future<LibraryRepository> libraryRepositoryFuture = ref.read(
+      libraryRepositoryProvider.future,
+    );
+    final bool confirmed = await context.confirm(
+      title: '${actionName.capitalize} Book',
+      message:
+          'Are you sure you want to $actionName '
+          '"${book.book.title}" from your library?',
+      actionLabel: actionName.capitalize,
+    );
+    if (!confirmed) return;
+    await (await libraryRepositoryFuture).archive(book);
+    if (context.mounted) context.pop();
   }
 
   /// [tint] hints at the outcome in the label, border and a faint fill.

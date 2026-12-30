@@ -1,4 +1,3 @@
-import 'package:books/ui/common/design.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:books/ui/pages/stats/smoothed_reading_pace.dart';
 import 'package:ethan_ui/ethan_ui.dart';
@@ -48,25 +47,8 @@ class _PaceTrendState() extends State<PaceTrend> {
 
   Widget _hoverCaption(EChartSelectedPoint<DateTime> hovered) {
     final dateStr = DateFormat('MMM d, yyyy').format(hovered.date);
-    return Align(
-      alignment: Alignment.topCenter,
-      child: Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: EColors.backgroundLift.withValues(alpha: 0.92),
-            borderRadius: ELayout.borderRadiusSm,
-            border: Border.all(color: EColors.border),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            child: Text(
-              '$dateStr · ${hovered.value.keepingTenthsBelowTen}/day',
-              style: AppTextStyles.caption.inChartFont,
-            ),
-          ),
-        ),
-      ),
+    return EChartHoverCaption(
+      '$dateStr · ${hovered.value.keepingTenthsBelowTen}/day',
     );
   }
 }

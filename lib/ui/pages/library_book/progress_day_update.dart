@@ -1,7 +1,7 @@
 import 'package:books/data_model.dart';
 import 'package:books/data_model/library_book_format.dart';
 import 'package:books/sync/library_providers.dart';
-import 'package:books/ui/common/confirmation_dialog.dart';
+import 'package:books/sync/library_repository.dart';
 import 'package:books/ui/common/progress_event_date_caption.dart';
 import 'package:books/ui/common/design.dart';
 import 'package:books/ui/pages/update_progress_dialog/update_progress_dialog_page.dart';
@@ -145,19 +145,22 @@ class const ProgressDayUpdate(
       constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
       iconSize: 18,
       color: EColors.danger,
-      onPressed: () => ConfirmationDialog.show(
-        context: ref.context,
-        text: 'Are you sure you want to delete this event?',
-        title: 'delete event',
-        actionName: 'delete',
-        onConfirm: () async {
-          final libraryRepository = await ref.read(
-            libraryRepositoryProvider.future,
-          );
-          await libraryRepository.progress.delete(progressEvent);
-        },
-      ),
+      onPressed: () => _confirmAndDelete(ref),
       icon: const Icon(Icons.delete_outline),
     );
+  }
+
+  Future<void> _confirmAndDelete(WidgetRef ref) async {
+    final Future<LibraryRepository> libraryRepositoryFuture = ref.read(
+      libraryRepositoryProvider.future,
+    );
+    final bool confirmed = await ref.context.confirm(
+      title: 'Delete event',
+      message: 'Are you sure you want to delete this event?',
+      actionLabel: 'Delete',
+      isDestructive: true,
+    );
+    if (!confirmed) return;
+    await (await libraryRepositoryFuture).progress.delete(progressEvent);
   }
 }

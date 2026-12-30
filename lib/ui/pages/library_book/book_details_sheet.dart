@@ -2,7 +2,6 @@ import 'package:books/data_model.dart';
 import 'package:books/riverpods.dart';
 import 'package:books/sync/library_providers.dart';
 import 'package:books/sync/library_repository.dart';
-import 'package:books/ui/common/confirmation_dialog.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -76,21 +75,13 @@ class const BookDetailsSheet(final String bookId) extends ConsumerWidget {
       subtitle: 'Delete the book and its history',
       icon: Icons.delete,
       accent: EColors.danger,
-      onActivated: () => ConfirmationDialog.show(
-        context: context,
-        title: 'Remove Book',
-        text:
-            'Are you sure you want to remove '
-            '"${book.book.title}" from your library?',
-        actionName: 'remove',
-        onConfirm: () => _closeAndRemove(context, ref, book),
-      ),
+      onActivated: () => _confirmAndRemove(context, ref, book),
     );
   }
 
-  /// Closes the sheet first: the book page pops itself once the book is gone,
-  /// but only while it is the top route.
-  Future<void> _closeAndRemove(
+  /// Closes the sheet before removing: the book page pops itself once the book
+  /// is gone, but only while it is the top route.
+  Future<void> _confirmAndRemove(
     BuildContext context,
     WidgetRef ref,
     LibraryBook book,
@@ -98,6 +89,15 @@ class const BookDetailsSheet(final String bookId) extends ConsumerWidget {
     final Future<LibraryRepository> libraryRepositoryFuture = ref.read(
       libraryRepositoryProvider.future,
     );
+    final bool confirmed = await context.confirm(
+      title: 'Remove Book',
+      message:
+          'Are you sure you want to remove '
+          '"${book.book.title}" from your library?',
+      actionLabel: 'Remove',
+      isDestructive: true,
+    );
+    if (!confirmed || !context.mounted) return;
     Navigator.pop(context);
     final LibraryRepository libraryRepository = await libraryRepositoryFuture;
     await libraryRepository.remove(book);

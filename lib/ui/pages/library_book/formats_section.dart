@@ -135,25 +135,14 @@ class const FormatsSection(final LibraryBook libraryBook)
       final Future<LibraryRepository> libraryRepositoryFuture = ref.read(
         libraryRepositoryProvider.future,
       );
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Delete Format'),
-          content: Text('Remove ${format.format.label} from this book?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text('Delete', style: EText.section.danger),
-            ),
-          ],
-        ),
+      final confirmed = await context.confirm(
+        title: 'Delete Format',
+        message: 'Remove ${format.format.label} from this book?',
+        actionLabel: 'Delete',
+        isDestructive: true,
       );
 
-      if (confirmed == true) {
+      if (confirmed) {
         final LibraryRepository libraryRepository =
             await libraryRepositoryFuture;
         await libraryRepository.formats.deleteFormat(format.id);
