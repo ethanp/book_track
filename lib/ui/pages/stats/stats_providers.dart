@@ -1,4 +1,5 @@
 import 'package:books/data_model.dart';
+import 'package:clock/clock.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
@@ -49,7 +50,7 @@ enum StatsPeriod({required final String label, required final int? daysAgo}) {
 
   /// Returns null for allTime (meaning no cutoff - show all data).
   DateTime? get cutoffDate {
-    return daysAgo.map((int days) => DateTime.now().shiftedByDays(-days));
+    return daysAgo.map((int days) => clock.now().shiftedByDays(-days));
   }
 
   ProgressAggregation get chartAggregation => switch (this) {

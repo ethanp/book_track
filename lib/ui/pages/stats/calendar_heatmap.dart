@@ -1,6 +1,7 @@
 import 'package:books/data_model.dart';
 import 'package:books/ui/common/design.dart';
 import 'package:books/ui/pages/stats/day_progress_entry.dart';
+import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +17,7 @@ class const CalendarHeatmap({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final today = DateTime.now().startOfDay;
+    final today = clock.now().startOfDay;
     final scale = LibraryProgressCalendar.scaleFor(activityByDay.values);
     return EContributionCalendar<DateTime>(
       firstVisibleDate: LibraryProgressCalendar.firstVisibleDate(

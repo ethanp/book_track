@@ -1,4 +1,5 @@
 import 'package:books/data_model.dart';
+import 'package:clock/clock.dart';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:powersync/powersync.dart';
 import 'package:uuid/uuid.dart';
@@ -13,7 +14,7 @@ class ProgressEventsRepository(final PowerSyncDatabase _powerSync) {
     required ProgressEventFormat format,
     DateTime? end,
   }) async {
-    final endedAt = end ?? DateTime.now();
+    final endedAt = end ?? clock.now();
     await _powerSync.upsert('progress_events', {
       'id': _uuid.v4(),
       'library_book_id': libraryBookId,

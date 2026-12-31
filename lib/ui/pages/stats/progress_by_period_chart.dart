@@ -2,6 +2,7 @@ import 'package:books/data_model.dart';
 import 'package:books/ui/common/books_progress_chart/timespan.dart';
 import 'package:books/ui/common/design.dart';
 import 'package:books/ui/pages/stats/stats_providers.dart';
+import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,7 +63,7 @@ class _ProgressByPeriodChartState() extends State<ProgressByPeriodChart> {
 
     if (agg != ProgressAggregation.monthly && periodCutoff != null) {
       var bucket = _bucketStart(periodCutoff, agg);
-      final todayBucket = _bucketStart(DateTime.now(), agg);
+      final todayBucket = _bucketStart(clock.now(), agg);
       while (!bucket.isAfter(todayBucket)) {
         byBucket.putIfAbsent(bucket, () => 0);
         bucket = _advanceBucket(bucket, agg);
@@ -146,7 +147,7 @@ class _ProgressByPeriodChartState() extends State<ProgressByPeriodChart> {
 
   double _extrapolatedProgress(ProgressDataPoint point) {
     final agg = widget.period.chartAggregation;
-    final now = DateTime.now();
+    final now = clock.now();
     final currentBucket = _bucketStart(now, agg);
     if (point.date != currentBucket) return point.progress;
     return switch (agg) {

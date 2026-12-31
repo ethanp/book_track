@@ -1,4 +1,5 @@
 import 'package:books/data_model.dart';
+import 'package:clock/clock.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:books/services/book_universe_service.dart';
 import 'package:books/sync/books_repository.dart';
@@ -104,7 +105,7 @@ class LibraryRepository(final PowerSyncDatabase _powerSync)
   Future<void> setAbandoned(LibraryBook book, {required bool abandoned}) async {
     await _powerSync.execute(
       'UPDATE library_books SET abandoned_at = ? WHERE id = ?',
-      [abandoned ? DateTime.now().toIso8601String() : null, book.id],
+      [abandoned ? clock.now().toIso8601String() : null, book.id],
     );
   }
 

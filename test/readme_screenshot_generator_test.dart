@@ -8,6 +8,7 @@ import 'package:books/ui/pages/my_library/my_library_page.dart';
 import 'package:clock/clock.dart';
 import 'package:ethan_sync/ethan_sync.dart';
 import 'package:ethan_ui/ethan_ui.dart';
+import 'package:ethan_ui/testing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +25,7 @@ void main() {
     _OverviewJackets.load();
   });
 
-  testWidgets('writes library overview for README', (tester) async {
+  testWidgetsAtScreenshotMoment('writes library overview for README', (tester) async {
     await _writeReadmeScreenshot(
       tester,
       home: const MyLibraryPage(),
@@ -32,7 +33,7 @@ void main() {
     );
   });
 
-  testWidgets('writes book progress for README', (tester) async {
+  testWidgetsAtScreenshotMoment('writes book progress for README', (tester) async {
     await _writeReadmeScreenshot(
       tester,
       home: const LibraryBookPage('4'),

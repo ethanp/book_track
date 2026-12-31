@@ -2,6 +2,7 @@ import 'package:books/data_model.dart';
 import 'package:books/ui/pages/stats/calendar_heatmap.dart';
 import 'package:books/ui/pages/stats/library_progress_calendar.dart';
 import 'package:books/ui/pages/stats/reading_activity_data.dart';
+import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,7 +40,7 @@ class _ActivityCalendarCardState() extends State<ActivityCalendarCard> {
             ECalendarCharts(
               dailyMeasures: LibraryProgressCalendar.allTimeDailyMeasures(
                 activityByDay: data.activityByDay,
-                today: DateTime.now().startOfDay,
+                today: clock.now().startOfDay,
                 periodCutoff: widget.periodCutoff,
               ),
               measureTitle: 'library-progress points',

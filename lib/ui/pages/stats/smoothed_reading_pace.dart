@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 
 class const ReadingPacePoint({
@@ -34,7 +35,7 @@ class const SmoothedReadingPace({
     final earliestDay = dailyPercentByDay.keys.minBy<num>(
       (day) => day.millisecondsSinceEpoch,
     );
-    final today = (now ?? DateTime.now()).startOfDay;
+    final today = (now ?? clock.now()).startOfDay;
     final daysToShow = today.difference(earliestDay).inDays;
 
     final days = [

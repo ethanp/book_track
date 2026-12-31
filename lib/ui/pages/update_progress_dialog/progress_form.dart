@@ -5,6 +5,7 @@ import 'package:books/sync/library_repository.dart';
 import 'package:books/ui/common/digit_keypad.dart';
 import 'package:books/ui/common/length_input.dart';
 import 'package:books/ui/common/progress_event_date_caption.dart';
+import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_utils/ethan_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -285,7 +286,7 @@ class _ProgressFormState() extends ConsumerState<ProgressForm> {
   }
 
   Future<void> _pickTimestamp() async {
-    final DateTime now = DateTime.now();
+    final DateTime now = clock.now();
     final DateTime initialTimestamp = _pickedTimestamp ?? now;
     final DateTime? pickedDate = await showDatePicker(
       context: context,
