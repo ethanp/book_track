@@ -14,34 +14,31 @@ import 'package:flutter_test/flutter_test.dart';
 const _downloadedTitle = 'The Integration Test';
 
 void main() {
-  test(
-    'userLibrary re-reads after a local revision even if the first read was empty',
-    () async {
-      final laterRevisions = StreamController<int>();
-      addTearDown(laterRevisions.close);
-      final catalog = _ScriptedLibraryCatalog();
-      final container = ProviderContainer(
-        overrides: [
-          localDataRevisionProvider.overrideWith((ref) async* {
-            yield 0;
-            yield* laterRevisions.stream;
-          }),
-          libraryCatalogProvider.overrideWith((ref) async => catalog),
-        ],
-      );
-      addTearDown(container.dispose);
-      container.listen(userLibraryProvider, (_, _) {});
+  test('userLibrary re-reads after a local revision even if the first read was empty', () async {
+    final laterRevisions = StreamController<int>();
+    addTearDown(laterRevisions.close);
+    final catalog = _ScriptedLibraryCatalog();
+    final container = ProviderContainer(
+      overrides: [
+        localDataRevisionProvider.overrideWith((ref) async* {
+          yield 0;
+          yield* laterRevisions.stream;
+        }),
+        libraryCatalogProvider.overrideWith((ref) async => catalog),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(userLibraryProvider, (_, _) {});
 
-      expect(await container.read(userLibraryProvider.future), isEmpty);
+    expect(await container.read(userLibraryProvider.future), isEmpty);
 
-      catalog.books = [_downloadedLibraryBook()];
-      laterRevisions.add(1);
+    catalog.books = [_downloadedLibraryBook()];
+    laterRevisions.add(1);
 
-      final library = await _libraryAfterRevision(container);
-      expect(library, hasLength(1));
-      expect(library.single.book.title, _downloadedTitle);
-    },
-  );
+    final library = await _libraryAfterRevision(container);
+    expect(library, hasLength(1));
+    expect(library.single.book.title, _downloadedTitle);
+  });
 
   testWidgets(
     'library page shows a downloaded book without reopen or refresh',
@@ -86,6 +83,7 @@ void main() {
 
       expect(find.text(_downloadedTitle), findsOneWidget);
     },
+    tags: 'smoke',
   );
 }
 
