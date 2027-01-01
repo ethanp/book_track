@@ -15,16 +15,21 @@ import 'package:books/ui/pages/update_progress_dialog/update_progress_dialog_pag
 import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:ethan_ui/testing.dart';
-import 'package:ethan_utils/ethan_utils.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The app's date captions read the real clock's year, not this one, so tests
-// expect captions through the same getters instead of spelling out the year.
+/// The day the app reads as today, so that ages, forecasts and whether a date
+/// caption carries its year do not change with the calendar.
 final _today = DateTime(2026, 10, 31);
+
+void _testWidgetsToday(String description, WidgetTesterCallback body) =>
+    testWidgets(
+      description,
+      (tester) => withClock(Clock.fixed(_today), () => body(tester)),
+    );
 
 void main() {
   setUpAll(ETheme.loadAssetsForWidgetTests);
@@ -86,22 +91,19 @@ void main() {
   });
 
   group("book page at Ethan's phone size", () {
-    testWidgets('a book in progress shows its start and pace', (tester) async {
+    _testWidgetsToday('a book in progress shows its start and pace', (
+      tester,
+    ) async {
       await _showBookPage(
         tester,
         _audiobook([(DateTime(2026, 10, 1), 0), (DateTime(2026, 10, 29), 218)]),
       );
 
-      expect(
-        find.text(
-          'Started ${DateTime(2026, 10, 1).monthDayCaption}, read 2d ago',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Started Oct 1, read 2d ago'), findsOneWidget);
       expect(find.text('7.3 min/day, 12%/wk'), findsOneWidget);
     });
 
-    testWidgets('progress is logged from the keypad', (tester) async {
+    _testWidgetsToday('progress is logged from the keypad', (tester) async {
       final library = _RecordingLibrary();
       await _showBookPage(
         tester,
@@ -195,89 +197,100 @@ void main() {
       expect(library.progress.logged.last, 'audio 40 percent at null');
     });
 
-    testWidgets('the keypad comes up right under the fields, over the finish '
-        'and abandon buttons', (tester) async {
-      await _showBookPage(tester, _audiobook([(DateTime(2026, 10, 1), 30)]));
-      final Finder panel = find.byType(ProgressForm);
-      for (final double scrolledBy in [0, 150]) {
-        await tester.drag(
-          find.byType(SingleChildScrollView).first,
-          Offset(0, -scrolledBy),
+    _testWidgetsToday(
+      'the keypad comes up right under the fields, over the finish '
+      'and abandon buttons',
+      (tester) async {
+        await _showBookPage(tester, _audiobook([(DateTime(2026, 10, 1), 30)]));
+        final Finder panel = find.byType(ProgressForm);
+        for (final double scrolledBy in [0, 150]) {
+          await tester.drag(
+            find.byType(SingleChildScrollView).first,
+            Offset(0, -scrolledBy),
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(find.byType(TextField).first);
+          await tester.pumpAndSettle();
+
+          final double keypadTop = tester.getRect(find.byType(DigitKeypad)).top;
+          expect(
+            tester.getRect(panel).bottom,
+            moreOrLessEquals(keypadTop - ELayout.spaceLg),
+          );
+          expect(
+            tester.getRect(find.text('Abandon')).top,
+            greaterThan(keypadTop),
+          );
+
+          await tester.tapAt(tester.getTopLeft(panel) - const Offset(0, 30));
+          await tester.pumpAndSettle();
+          expect(find.byType(DigitKeypad), findsNothing);
+        }
+      },
+    );
+
+    _testWidgetsToday(
+      'an old entry can be saved after tapping beside its fields',
+      (tester) async {
+        await _showBookPage(tester, _audiobook([(DateTime(2026, 10, 1), 30)]));
+        await tester.ensureVisible(find.byIcon(Icons.edit).last);
+        await tester.tap(find.byIcon(Icons.edit).last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Edit log'));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.descendant(
+            of: find.byType(UpdateProgressDialogPage),
+            matching: find.textContaining('12:00AM'),
+          ),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.byType(TextField).first);
+        await tester.tap(find.text('Cancel').last);
         await tester.pumpAndSettle();
 
-        final double keypadTop = tester.getRect(find.byType(DigitKeypad)).top;
-        expect(
-          tester.getRect(panel).bottom,
-          moreOrLessEquals(keypadTop - ELayout.spaceLg),
+        expect(find.byType(DigitKeypad), findsOneWidget);
+        await tester.tap(
+          find.descendant(
+            of: find.byType(DigitKeypad),
+            matching: find.text('2'),
+          ),
         );
+        await tester.pumpAndSettle();
         expect(
-          tester.getRect(find.text('Abandon')).top,
-          greaterThan(keypadTop),
+          tester
+              .widget<TextField>(
+                find
+                    .descendant(
+                      of: find.byType(UpdateProgressDialogPage),
+                      matching: find.byType(TextField),
+                    )
+                    .first,
+              )
+              .controller!
+              .text,
+          '2',
         );
 
-        await tester.tapAt(tester.getTopLeft(panel) - const Offset(0, 30));
+        await tester.tap(find.byIcon(Icons.keyboard_tab));
         await tester.pumpAndSettle();
+        expect(find.text('Save'), findsOneWidget);
+
+        final Rect keypad = tester.getRect(find.byType(DigitKeypad));
+        await tester.tapAt(keypad.topLeft + const Offset(4, 4));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Edit log'),
+          findsOneWidget,
+          reason: 'beside the keys',
+        );
+        await tester.tapAt(const Offset(200, 200));
+        await tester.pumpAndSettle();
+        expect(find.text('Edit log'), findsNothing);
         expect(find.byType(DigitKeypad), findsNothing);
-      }
-    });
+      },
+    );
 
-    testWidgets('an old entry can be saved after tapping beside its fields', (
-      tester,
-    ) async {
-      await _showBookPage(tester, _audiobook([(DateTime(2026, 10, 1), 30)]));
-      await tester.ensureVisible(find.byIcon(Icons.edit).last);
-      await tester.tap(find.byIcon(Icons.edit).last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Edit log'));
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(
-          of: find.byType(UpdateProgressDialogPage),
-          matching: find.textContaining('12:00AM'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Cancel').last);
-      await tester.pumpAndSettle();
-
-      expect(find.byType(DigitKeypad), findsOneWidget);
-      await tester.tap(
-        find.descendant(of: find.byType(DigitKeypad), matching: find.text('2')),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<TextField>(
-              find
-                  .descendant(
-                    of: find.byType(UpdateProgressDialogPage),
-                    matching: find.byType(TextField),
-                  )
-                  .first,
-            )
-            .controller!
-            .text,
-        '2',
-      );
-
-      await tester.tap(find.byIcon(Icons.keyboard_tab));
-      await tester.pumpAndSettle();
-      expect(find.text('Save'), findsOneWidget);
-
-      final Rect keypad = tester.getRect(find.byType(DigitKeypad));
-      await tester.tapAt(keypad.topLeft + const Offset(4, 4));
-      await tester.pumpAndSettle();
-      expect(find.text('Edit log'), findsOneWidget, reason: 'beside the keys');
-      await tester.tapAt(const Offset(200, 200));
-      await tester.pumpAndSettle();
-      expect(find.text('Edit log'), findsNothing);
-      expect(find.byType(DigitKeypad), findsNothing);
-    });
-
-    testWidgets('the keypad covers a tab bar', (tester) async {
+    _testWidgetsToday('the keypad covers a tab bar', (tester) async {
       EScreenFixture.ethansIphone.apply(tester);
       await tester.pumpWidget(
         ProviderScope(
@@ -313,34 +326,39 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
 
-    testWidgets('Edit log sits as far above the keypad as Log progress does, '
-        'on a phone with a home indicator', (tester) async {
-      const FakeViewPadding phoneInsets = FakeViewPadding(
-        top: 177,
-        bottom: 102,
-      );
-      tester.view.padding = phoneInsets;
-      tester.view.viewPadding = phoneInsets;
-      await _showBookPage(tester, _audiobook([(DateTime(2026, 10, 1), 30)]));
-      await tester.tap(find.byIcon(Icons.edit).last);
-      await tester.pumpAndSettle();
-      expect(
-        tester
-            .getRect(
-              find.descendant(
-                of: find.byType(UpdateProgressDialogPage),
-                matching: find.byType(ESurface),
-              ),
-            )
-            .bottom,
-        moreOrLessEquals(
-          tester.getRect(find.byType(DigitKeypad)).top -
-              ProgressForm.gapAboveKeypad,
-        ),
-      );
-    });
+    _testWidgetsToday(
+      'Edit log sits as far above the keypad as Log progress does, '
+      'on a phone with a home indicator',
+      (tester) async {
+        const FakeViewPadding phoneInsets = FakeViewPadding(
+          top: 177,
+          bottom: 102,
+        );
+        tester.view.padding = phoneInsets;
+        tester.view.viewPadding = phoneInsets;
+        await _showBookPage(tester, _audiobook([(DateTime(2026, 10, 1), 30)]));
+        await tester.tap(find.byIcon(Icons.edit).last);
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .getRect(
+                find.descendant(
+                  of: find.byType(UpdateProgressDialogPage),
+                  matching: find.byType(ESurface),
+                ),
+              )
+              .bottom,
+          moreOrLessEquals(
+            tester.getRect(find.byType(DigitKeypad)).top -
+                ProgressForm.gapAboveKeypad,
+          ),
+        );
+      },
+    );
 
-    testWidgets('screen readers keep working through Edit log', (tester) async {
+    _testWidgetsToday('screen readers keep working through Edit log', (
+      tester,
+    ) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
       await _showBookPage(tester, _audiobook([(DateTime(2026, 10, 1), 30)]));
       expect(find.semantics.byLabel('Abandon'), findsOne);
@@ -361,7 +379,7 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('the top bar opens the details', (tester) async {
+    _testWidgetsToday('the top bar opens the details', (tester) async {
       await _showBookPage(tester, _audiobook([(DateTime(2026, 10, 30), 30)]));
       expect(find.text('Remove'), findsNothing);
 
@@ -373,7 +391,7 @@ void main() {
       expect(find.text('Remove'), findsOneWidget);
     });
 
-    testWidgets('the cover in the details zooms', (tester) async {
+    _testWidgetsToday('the cover in the details zooms', (tester) async {
       final Uint8List coverArt = File(
         'test/readme_screenshot_covers/piranesi.jpg',
       ).readAsBytesSync();
@@ -406,7 +424,7 @@ void main() {
       expect(find.byTooltip('Edit author'), findsOneWidget);
     });
 
-    testWidgets('an abandoned book can be resumed', (tester) async {
+    _testWidgetsToday('an abandoned book can be resumed', (tester) async {
       await _showBookPage(
         tester,
         _audiobook([
@@ -415,24 +433,20 @@ void main() {
         ], abandonedAt: DateTime(2026, 3, 20)),
       );
 
-      expect(
-        find.text('Abandoned ${DateTime(2026, 3, 20).monthDayCaption}'),
-        findsOneWidget,
-      );
+      expect(find.text('Abandoned Mar 20'), findsOneWidget);
       expect(find.text('Resume reading'), findsOneWidget);
       expect(find.text('Log progress'), findsNothing);
     });
 
-    testWidgets('a finished book shows when it was finished', (tester) async {
+    _testWidgetsToday('a finished book shows when it was finished', (
+      tester,
+    ) async {
       await _showBookPage(
         tester,
         _audiobook([(DateTime(2026, 4, 10), 30), (DateTime(2026, 5, 2), 436)]),
       );
 
-      expect(
-        find.text('Finished ${DateTime(2026, 5, 2).monthDayCaption}'),
-        findsOneWidget,
-      );
+      expect(find.text('Finished May 2'), findsOneWidget);
       expect(find.text('Log progress'), findsNothing);
     });
   });
@@ -471,25 +485,23 @@ Future<void> _showBookPage(
   WidgetTester tester,
   LibraryBook book, {
   LibraryRepository? library,
-}) {
-  return withClock(Clock.fixed(_today), () async {
-    EScreenFixture.ethansIphone.apply(tester);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          userLibraryProvider.overrideWith((ref) async => [book]),
-          if (library != null)
-            libraryRepositoryProvider.overrideWith((ref) async => library),
-        ],
-        child: MaterialApp(
-          theme: ETheme.material3Dark,
-          home: LibraryBookPage(book.id),
-        ),
+}) async {
+  EScreenFixture.ethansIphone.apply(tester);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        userLibraryProvider.overrideWith((ref) async => [book]),
+        if (library != null)
+          libraryRepositoryProvider.overrideWith((ref) async => library),
+      ],
+      child: MaterialApp(
+        theme: ETheme.material3Dark,
+        home: LibraryBookPage(book.id),
       ),
-    );
-    await tester.pumpAndSettle();
-    debugDefaultTargetPlatformOverride = null;
-  });
+    ),
+  );
+  await tester.pumpAndSettle();
+  debugDefaultTargetPlatformOverride = null;
 }
 
 LibraryBook _audiobook(

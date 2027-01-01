@@ -1,6 +1,7 @@
 import 'package:books/ui/pages/stats/activity_calendar_card.dart';
 import 'package:books/ui/pages/stats/calendar_heatmap.dart';
 import 'package:books/ui/pages/stats/library_progress_calendar.dart';
+import 'package:clock/clock.dart';
 import 'package:ethan_ui/ethan_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -90,21 +91,24 @@ void main() {
   });
 
   testWidgets('selected day shows progress details', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: ETheme.material3Dark,
-        home: Scaffold(
-          body: CalendarHeatmap(
-            activityByDay: {DateTime(2026, 9, 8): 12},
-            books: const [],
-            periodCutoff: DateTime(2026, 9, 1),
+    // A day the heatmap shows, whatever the calendar says.
+    await withClock(Clock.fixed(DateTime(2026, 9, 12)), () async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ETheme.material3Dark,
+          home: Scaffold(
+            body: CalendarHeatmap(
+              activityByDay: {DateTime(2026, 9, 8): 12},
+              books: const [],
+              periodCutoff: DateTime(2026, 9, 1),
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('e-contrib-day-2026-9-8')));
-    await tester.pump();
-    expect(find.text('Sep 8, 2026'), findsOneWidget);
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('e-contrib-day-2026-9-8')));
+      await tester.pump();
+      expect(find.text('Sep 8, 2026'), findsOneWidget);
+    });
   });
 }
