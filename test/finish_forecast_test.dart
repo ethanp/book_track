@@ -32,7 +32,7 @@ void _testWidgetsToday(String description, WidgetTesterCallback body) =>
     );
 
 void main() {
-  setUpAll(ETheme.loadAssetsForWidgetTests);
+  setUpAll(ETheme.loadFontsForWidgetTests);
 
   group('finish forecast', () {
     test('days without reading push the date back from the last log', () {
